@@ -24,16 +24,19 @@ h1 img { display: block; flex-shrink: 0; width: auto; }
 .empty-mark { display: block; width: 24px; height: 1px; background: #a8b0a4; margin-bottom: 25px; }
 .empty-state p { margin: 0 0 13px; font-family: "Songti SC", serif; font-size: 17px; font-weight: 400; letter-spacing: .16em; }
 .empty-state > span:last-child { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
-.artwork-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 42px 30px; padding-top: 30px; }
+.artwork-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 42px 24px; padding-top: 30px; }
 .artwork-grid:empty { padding: 0; }
 .artwork-cover { display: block; overflow: hidden; aspect-ratio: 3 / 4; background: #e8e9e1; }
 .artwork-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.artwork-info { display: flex; justify-content: space-between; gap: 16px; align-items: baseline; margin-top: 16px; }
+.artwork-info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; align-items: baseline; margin-top: 16px; }
 .artwork-info h2 { margin: 0; font-size: 17px; font-weight: 400; letter-spacing: .02em; }
 .artwork-info time { color: var(--muted); font-size: 11px; white-space: nowrap; }
 .artwork-description { color: #747870; font-size: 12px; line-height: 1.8; margin: 9px 0 0; }
 .catalog-error { margin: 75px 0; text-align: center; color: #77766e; font-size: 13px; line-height: 1.8; }
 footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 50px; padding: 24px 0 28px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; letter-spacing: .05em; }
+@media (min-width: 621px) and (max-width: 1000px) {
+  .artwork-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 620px) {
   .site { padding: 0 24px; }
   .masthead { padding: 25px 0; }
