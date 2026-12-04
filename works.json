@@ -18,6 +18,15 @@
       "description": "A silver clock fractures into birds, drifts through Klein-blue space, and returns to reconstruct time.",
       "medium": "p5.js",
       "cover": "assets/cover.png"
+    },
+    {
+      "id": "003-paper-spring",
+      "title": "破纸见春心",
+      "status": "published",
+      "date": "2026-12-04",
+      "description": "Tear the paper to reveal a living field of color, drifting fragments, and butterflies.",
+      "medium": "Canvas 2D / WebGL",
+      "cover": "assets/cover.png"
     }
   ]
 }

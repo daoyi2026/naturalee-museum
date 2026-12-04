@@ -1,0 +1,7 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; }
+body { display: grid; place-items: center; overflow: hidden; background: #111014; }
+.canvas-frame { position: relative; width: min(450px, 100vw, calc(100svh * .75)); aspect-ratio: 3 / 4; overflow: hidden; background: #fff; cursor: crosshair; touch-action: manipulation; }
+canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#bgCanvas { z-index: 1; }
+#artCanvas { z-index: 2; }
