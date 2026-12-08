@@ -43,7 +43,16 @@ try {
       throw new Error("Invalid artwork path");
     }
   }
-  grid.replaceChildren(...published.map(makeCard));
+  const order = document.getElementById("artwork-order");
+  const entries = published.map(artwork => ({ date: artwork.date, card: makeCard(artwork) }));
+  function showInDateOrder() {
+    const direction = order.value === "oldest" ? 1 : -1;
+    const sorted = entries.toSorted((a, b) => direction * a.date.localeCompare(b.date));
+    grid.replaceChildren(...sorted.map(entry => entry.card));
+  }
+  order.addEventListener("change", showInDateOrder);
+  order.hidden = entries.length < 2;
+  showInDateOrder();
   count.textContent = published.length + " 件";
   empty.hidden = published.length !== 0;
 } catch (error) {

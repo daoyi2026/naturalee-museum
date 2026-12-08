@@ -7,8 +7,8 @@
   <meta name="description" content="自然地naturalee · 数字艺术作品集">
   <title>自然地naturalee — 数字艺术作品集</title>
   <link rel="icon" type="image/svg+xml" href="./assets/naturalee-pine.svg?v=2">
-  <link rel="stylesheet" href="./assets/gallery.css?v=naturalee-2">
-  <script type="module" src="./assets/gallery.js"></script>
+  <link rel="stylesheet" href="./assets/gallery.css?v=date-order">
+  <script type="module" src="./assets/gallery.js?v=date-order"></script>
 </head>
 <body>
   <div class="site">
@@ -20,7 +20,16 @@
       <div class="intro">
         <p class="eyebrow">DIGITAL ART</p>
         <h1 aria-label="自然地naturalee"><img class="brand-zh" src="./assets/naturalee-wordmark-zh.svg" alt="" aria-hidden="true"><img class="brand-en" src="./assets/naturalee-wordmark-en.svg" alt="" aria-hidden="true"></h1>
-        <div class="collection-label"><span>作品集</span><span id="artwork-count" aria-live="polite"></span></div>
+        <div class="collection-label">
+          <span>作品集</span>
+          <div class="collection-controls">
+            <select id="artwork-order" aria-label="按作品日期排序" hidden>
+              <option value="newest">最新在前</option>
+              <option value="oldest">最早在前</option>
+            </select>
+            <span id="artwork-count" aria-live="polite"></span>
+          </div>
+        </div>
       </div>
       <section id="artwork-grid" class="artwork-grid" aria-label="已发布作品" aria-busy="true"></section>
       <div id="empty-state" class="empty-state" hidden>

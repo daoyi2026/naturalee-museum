@@ -47,3 +47,15 @@ footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 5
   .artwork-grid { grid-template-columns: 1fr; gap: 34px; padding-top: 24px; }
   .empty-state { min-height: 285px; }
 }
+
+.collection-controls { display: flex; align-items: center; gap: 12px; }
+#artwork-order {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-height: 30px;
+  padding: 3px 6px;
+  cursor: pointer;
+}
