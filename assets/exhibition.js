@@ -39,7 +39,7 @@ frame.addEventListener("load", () => frame.contentDocument?.addEventListener("ke
 focus.hidden = false;
 
 const replay = select("replay");
-replay.addEventListener("click", () => { frame.src = "./artwork.html"; });
+replay.addEventListener("click", () => { frame.src = frame.getAttribute("src"); });
 replay.hidden = false;
 
 const workId = new URL(".", location.href).pathname.split("/").filter(Boolean).at(-1);

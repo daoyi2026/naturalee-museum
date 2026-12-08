@@ -232,7 +232,7 @@
         if (gl) {
           gl.viewport(0, 0, pw, ph);
         }
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(pw / LOGICAL_W, 0, 0, ph / LOGICAL_H, 0, 0);
       }
       setupCanvasResolution();
 
