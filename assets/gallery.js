@@ -45,14 +45,20 @@ try {
   }
   const order = document.getElementById("artwork-order");
   const entries = published.map(artwork => ({ date: artwork.date, card: makeCard(artwork) }));
-  function showInDateOrder() {
-    const direction = order.value === "oldest" ? 1 : -1;
+  const buttons = order.querySelectorAll("button");
+  function showInDateOrder(value) {
+    const direction = value === "oldest" ? 1 : -1;
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(button.dataset.order === value));
+    }
     const sorted = entries.toSorted((a, b) => direction * a.date.localeCompare(b.date));
     grid.replaceChildren(...sorted.map(entry => entry.card));
   }
-  order.addEventListener("change", showInDateOrder);
+  for (const button of buttons) {
+    button.addEventListener("click", () => showInDateOrder(button.dataset.order));
+  }
   order.hidden = entries.length < 2;
-  showInDateOrder();
+  showInDateOrder("newest");
   count.textContent = published.length + " 件";
   empty.hidden = published.length !== 0;
 } catch (error) {

@@ -49,13 +49,24 @@ footer { display: flex; justify-content: flex-end; gap: 20px; margin-top: 50px; 
 }
 
 .collection-controls { display: flex; align-items: center; gap: 12px; }
-#artwork-order {
-  border: 1px solid var(--line);
+#artwork-order { display: flex; align-items: center; gap: 2px; }
+#artwork-order[hidden] { display: none; }
+#artwork-order button {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 28px;
+  padding: 0;
+  border: 0;
   border-radius: 4px;
   background: transparent;
-  color: inherit;
-  font: inherit;
-  min-height: 30px;
-  padding: 3px 6px;
+  color: var(--muted);
+  font: 16px/1 system-ui, sans-serif;
   cursor: pointer;
 }
+#artwork-order button:hover,
+#artwork-order button[aria-pressed="true"] {
+  color: #315c3d;
+  background: #4e735817;
+}
+#artwork-order button:focus-visible { outline: 1px solid #315c3d; outline-offset: 2px; }
