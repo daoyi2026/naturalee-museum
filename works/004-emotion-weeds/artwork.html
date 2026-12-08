@@ -1,0 +1,2582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情绪杂草 · 004 — 自然地naturalee</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --bg-page: #efeee9;
+      --panel-bg: rgba(252, 251, 247, 0.94);
+      --panel-border: rgba(26, 94, 52, 0.14);
+      --ink: #1b3123;
+      --ink-muted: #5b6e61;
+      --accent: #18984c;
+      --accent-soft: rgba(24, 152, 76, 0.11);
+      --accent-hover: #127d3e;
+      --shadow: 0 18px 46px rgba(20, 42, 28, 0.10), 0 2px 8px rgba(20, 42, 28, 0.05);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: radial-gradient(circle at 25% 20%, #f7f5ef 0%, #ebe9e1 100%);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .studio {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      padding: 20px;
+      transition: gap 0.25s ease;
+    }
+
+    .studio.clean-mode {
+      gap: 0;
+    }
+
+    .stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 1 auto;
+      max-width: 100%;
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: min(450px, calc(100vw - 32px), calc((100vh - 48px) * 0.75));
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(25, 70, 40, 0.10);
+      cursor: crosshair;
+      touch-action: none;
+      touch-action: manipulation;
+    }
+
+    .studio.clean-mode .canvas-frame {
+      width: min(540px, calc(100vw - 32px), calc((100vh - 40px) * 0.75));
+    }
+
+    #artCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .floating-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel-bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(20, 42, 28, 0.10);
+      backdrop-filter: blur(10px);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .floating-toggle:hover {
+      background: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .studio.clean-mode ~ .floating-toggle {
+      display: inline-flex;
+    }
+
+    .panel {
+      width: 316px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 16px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .studio.clean-mode .panel {
+      display: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(26, 94, 52, 0.10);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .panel-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+
+    .icon-btn {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--accent-soft);
+      border-color: rgba(24, 152, 76, 0.35);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(24, 152, 76, 0.06);
+      border: 1px solid rgba(24, 152, 76, 0.12);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+    }
+
+    .status-phase {
+      font-weight: 600;
+      color: var(--accent-hover);
+    }
+
+    .status-metric {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .transport-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--panel-border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--accent-soft);
+      border-color: rgba(24, 152, 76, 0.3);
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .chip-btn {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: rgba(24, 152, 76, 0.4);
+      background: var(--accent-soft);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .control-name {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .control-val {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      font-size: 11.5px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(24, 152, 76, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 2px;
+      font-size: 12px;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-pill {
+      position: absolute;
+      inset: 0;
+      background: rgba(27, 49, 35, 0.20);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .slider-pill::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider-pill {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .slider-pill::before {
+      transform: translateX(16px);
+    }
+
+    .hint-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      padding-top: 6px;
+      border-top: 1px solid rgba(26, 94, 52, 0.08);
+    }
+
+    @media (max-width: 840px) {
+      .studio {
+        flex-direction: column;
+        justify-content: flex-start;
+        padding: 14px 12px 24px;
+        gap: 16px;
+      }
+
+      .canvas-frame {
+        width: min(450px, calc(100vw - 24px));
+      }
+
+      .panel {
+        width: min(450px, calc(100vw - 24px));
+        max-height: none;
+      }
+    }
+    .studio.clean-mode { justify-content: center; padding: 0; }
+    .studio.clean-mode .canvas-frame { width: min(450px, calc(100vw - 24px), calc((100dvh - 24px) * 0.75)); }
+    .studio.clean-mode ~ .floating-toggle { display: none; }
+    .embedded .studio.clean-mode .canvas-frame { width: min(450px, 100vw, calc(100dvh * .75)); border: 0; border-radius: 0; box-shadow: none; }
+  </style>
+<script>if (window.parent !== window) document.documentElement.classList.add("embedded");</script>
+</head>
+<body>
+  <main class="studio clean-mode" id="studio">
+    <div class="stage-wrap">
+      <div class="canvas-frame" id="canvasFrame" title="点击或按住拖动，耙除情绪杂草">
+        <canvas id="artCanvas"></canvas>
+      </div>
+    </div>
+
+    <aside class="panel" id="controlPanel" hidden aria-label="参数调校面板">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">情绪杂草 · 调校面板</div>
+          <div class="panel-sub">过度清理情绪，最终只会剩下空白</div>
+        </div>
+        <button type="button" class="icon-btn" id="btnCleanMode">纯净画布</button>
+      </div>
+
+      <div class="status-strip">
+        <span class="status-phase" id="phaseLabel">繁茂生长</span>
+        <span class="status-metric" id="clearedMetric">已清理 0%</span>
+      </div>
+
+      <div class="transport-row">
+        <button type="button" class="btn-primary" id="btnPlayPause">暂停</button>
+        <button type="button" class="btn-secondary" id="btnRestart">重新开始</button>
+      </div>
+
+      <div>
+        <div class="section-label">阶段跳转</div>
+        <div class="chip-grid">
+          <button type="button" class="chip-btn" data-phase="intro">繁茂草丛</button>
+          <button type="button" class="chip-btn" data-phase="mid">耙草进行中</button>
+          <button type="button" class="chip-btn" data-phase="late">濒临空白</button>
+          <button type="button" class="chip-btn" data-phase="blank">纯净留白</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">钉耙交互模式</div>
+        <div class="preset-row">
+          <button type="button" class="chip-btn active" data-control-mode="auto">自动耙草</button>
+          <button type="button" class="chip-btn" data-control-mode="drag">手动拖动</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">钉耙材质风格（纯白底画布）</div>
+        <div class="preset-row">
+          <button type="button" class="chip-btn" data-mower-style="illustrated">复古插画</button>
+          <button type="button" class="chip-btn active" data-mower-style="metallic">真实金属</button>
+        </div>
+      </div>
+
+      <div class="control-list">
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">自动耙草速度</span>
+            <span class="control-val" id="valSpeed">1.55x</span>
+          </div>
+          <input type="range" id="ctrlSpeed" min="0.35" max="2.4" step="0.05" value="1.55" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">杂草生成速度</span>
+            <span class="control-val" id="valRegrowSpeed">0.35x</span>
+          </div>
+          <input type="range" id="ctrlRegrowSpeed" min="0.25" max="2.5" step="0.05" value="0.35" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">杂草与情绪密度</span>
+            <span class="control-val" id="valDensity">100%</span>
+          </div>
+          <input type="range" id="ctrlDensity" min="0.65" max="1.35" step="0.05" value="1.0" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">情绪文字大小</span>
+            <span class="control-val" id="valWordScale">1.10x</span>
+          </div>
+          <input type="range" id="ctrlWordScale" min="0.80" max="1.50" step="0.05" value="1.10" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">文字突出对比（粗细/深浅）</span>
+            <span class="control-val" id="valWordContrast">30%</span>
+          </div>
+          <input type="range" id="ctrlWordContrast" min="0" max="100" step="5" value="30" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">文字避让留白</span>
+            <span class="control-val" id="valWordPad">2.4px</span>
+          </div>
+          <input type="range" id="ctrlWordPad" min="1.5" max="6.5" step="0.1" value="2.4" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">钉耙比例（画布宽）</span>
+            <span class="control-val" id="valMowerScale">30%</span>
+          </div>
+          <input type="range" id="ctrlMowerScale" min="0.20" max="0.42" step="0.01" value="0.30" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">字母坠落重力</span>
+            <span class="control-val" id="valGravity">1.0x</span>
+          </div>
+          <input type="range" id="ctrlGravity" min="0.45" max="1.9" step="0.05" value="1.0" />
+        </div>
+
+        <div class="control-item">
+          <div class="control-head">
+            <span class="control-name">纸张与颗粒质感</span>
+            <span class="control-val" id="valGrain">75%</span>
+          </div>
+          <input type="range" id="ctrlGrain" min="0.15" max="1.0" step="0.05" value="0.75" />
+        </div>
+      </div>
+
+      <div>
+        <div class="toggle-row">
+          <span>留白后无缝再生循环</span>
+          <label class="switch">
+            <input type="checkbox" id="ctrlLoop" checked />
+            <span class="slider-pill"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="hint-note">
+        提示：直接在画布上按住并拖动，即可亲手拉动钉耙刮除杂草与情绪侧脸（会自动切入手动模式）。
+      </div>
+    </aside>
+  </main>
+
+  <button type="button" class="floating-toggle" id="btnShowPanel">显示调校面板</button>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Logical portrait 3:4 canvas per aesthetic spec
+      const LOGICAL_W = 450;
+      const LOGICAL_H = 600;
+
+      const HERO_WORDS = new Set([
+        'upset', 'lonely', 'anxious', 'fear', 'hope', 'boring',
+        'sad', 'envy', 'grief', 'doubt', 'panic', 'love', 'anger', 'worry'
+      ]);
+
+      const EMOTION_WORDS = [
+        'upset', 'boring', 'sad', 'fear', 'anxious', 'lonely',
+        'hope', 'envy', 'anger', 'doubt', 'grief', 'joy',
+        'tired', 'guilt', 'shy', 'ache', 'worry', 'numb',
+        'sigh', 'love', 'calm', 'pride', 'lost', 'tender',
+        'bitter', 'yearn', 'restless', 'rush', 'peace', 'weary',
+        'dread', 'spark', 'hush', 'hollow', 'warmth', 'panic'
+      ];
+
+      const PRESETS = {
+        vibrant: {
+          paper: '#FAF9F4',
+          paperTint: '#F2EFE6',
+          weedMain: '#12A34C',
+          weedAlt: '#1CB85A',
+          weedDeep: '#0B853B',
+          wordInk: '#109A47',
+          wordInkDeep: '#06662D',
+          mowerRed: '#DA4835',
+          mowerRedShade: '#BC3424',
+          mowerGreen: '#1E8E49',
+          mowerGreenDark: '#124D2A',
+          mowerCream: '#F5F2E8',
+          bagFill: '#8ED09E',
+          operatorFill: '#A7DFB4',
+          operatorStroke: '#1A8544'
+        },
+        riso: {
+          paper: '#F7F4EB',
+          paperTint: '#ECE6D8',
+          weedMain: '#1B8F4E',
+          weedAlt: '#2CA35D',
+          weedDeep: '#116F3B',
+          wordInk: '#168447',
+          wordInkDeep: '#0A592E',
+          mowerRed: '#CF4D3A',
+          mowerRedShade: '#AE3828',
+          mowerGreen: '#227D49',
+          mowerGreenDark: '#144328',
+          mowerCream: '#F1ECE0',
+          bagFill: '#87BF96',
+          operatorFill: '#A2D1AE',
+          operatorStroke: '#1C7341'
+        },
+        purewhite: {
+          paper: '#FFFFFF',
+          paperTint: '#FFFFFF',
+          pureWhite: true,
+          weedMain: '#12A34C',
+          weedAlt: '#1CB85A',
+          weedDeep: '#0B853B',
+          wordInk: '#109A47',
+          wordInkDeep: '#06662D',
+          mowerRed: '#DA4835',
+          mowerRedShade: '#BC3424',
+          mowerGreen: '#1E8E49',
+          mowerGreenDark: '#124525',
+          mowerCream: '#FFFFFF',
+          bagFill: '#92D4A3',
+          operatorFill: '#B0E3BC',
+          operatorStroke: '#1A8C46'
+        },
+        meadow: {
+          paper: '#F9F8F2',
+          paperTint: '#EFECE1',
+          weedMain: '#0E8A45',
+          weedAlt: '#1BA054',
+          weedDeep: '#086B34',
+          wordInk: '#0D8341',
+          wordInkDeep: '#055226',
+          mowerRed: '#D4422E',
+          mowerRedShade: '#B12F1E',
+          mowerGreen: '#157A3F',
+          mowerGreenDark: '#0D3E21',
+          mowerCream: '#F4F1E5',
+          bagFill: '#7FC291',
+          operatorFill: '#9BD2A9',
+          operatorStroke: '#146F3A'
+        }
+      };
+
+      const state = {
+        playing: true,
+        preset: 'purewhite',
+        mowerStyle: 'metallic',
+        controlMode: 'drag',
+        pendingRakes: [], // 'auto' | 'drag'
+        isDragging: false,
+        dragTargetX: LOGICAL_W * 0.56,
+        dragTargetY: LOGICAL_H * 0.34,
+        dragVelX: 0,
+        dragVelY: 0,
+        rakeAngle: 0,        // 0 = head straight up, wooden handle straight down
+        rakeLift: 0,         // 0 = pressing on grass, 1 = lifted while repositioning
+        strokeIndex: 0,
+        strokeStartX: 250,
+        strokeStartY: -50,
+        strokeEndX: 220,
+        strokeEndY: 660,
+        strokeProgress: 0,
+        strokePause: 0,
+        speed: 1.55,
+        regrowSpeed: 0.35,
+        density: 1.0,
+        wordScale: 1.10,
+        wordContrast: 0.30,
+        wordPad: 2.4,
+        mowerWidthRatio: 0.30,
+        gravityScale: 1.0,
+        grainAmount: 0.75,
+        loopEnabled: true,
+
+        // Choreography state: 'intro' | 'mowing' | 'blank' | 'regrow'
+        phase: 'intro',
+        phaseTimer: 0,
+        time: 0,
+
+        // Row mowing tracking (bottom to top, always pushing right -> left)
+        numRows: 9,
+        currentRow: 8,
+        mowerX: LOGICAL_W + 24,
+        mowerY: LOGICAL_H - 6,
+        walkDist: 0,
+
+        // Entities
+        clumps: [],
+        fallingLetters: [],
+        fallingBlades: [],
+        flecks: []
+      };
+
+      // DOM elements
+      const studioEl = document.getElementById('studio');
+      const canvas = document.getElementById('artCanvas');
+      const ctx = canvas.getContext('2d');
+      const phaseLabelEl = document.getElementById('phaseLabel');
+      const clearedMetricEl = document.getElementById('clearedMetric');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnCleanMode = document.getElementById('btnCleanMode');
+      const btnShowPanel = document.getElementById('btnShowPanel');
+      const ctrlSpeed = document.getElementById('ctrlSpeed');
+      const ctrlRegrowSpeed = document.getElementById('ctrlRegrowSpeed');
+      const ctrlDensity = document.getElementById('ctrlDensity');
+      const ctrlWordScale = document.getElementById('ctrlWordScale');
+      const ctrlWordContrast = document.getElementById('ctrlWordContrast');
+      const ctrlWordPad = document.getElementById('ctrlWordPad');
+      const ctrlMowerScale = document.getElementById('ctrlMowerScale');
+      const ctrlGravity = document.getElementById('ctrlGravity');
+      const ctrlGrain = document.getElementById('ctrlGrain');
+      const ctrlLoop = document.getElementById('ctrlLoop');
+      const valSpeed = document.getElementById('valSpeed');
+      const valRegrowSpeed = document.getElementById('valRegrowSpeed');
+      const valDensity = document.getElementById('valDensity');
+      const valWordScale = document.getElementById('valWordScale');
+      const valWordContrast = document.getElementById('valWordContrast');
+      const valWordPad = document.getElementById('valWordPad');
+      const valMowerScale = document.getElementById('valMowerScale');
+      const valGravity = document.getElementById('valGravity');
+      const valGrain = document.getElementById('valGrain');
+
+      // Deterministic PRNG helper for pleasant repeatable organic clusters
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Offscreen paper texture & vintage stipple grain patterns
+      const paperCanvas = document.createElement('canvas');
+      paperCanvas.width = LOGICAL_W;
+      paperCanvas.height = LOGICAL_H;
+      const paperCtx = paperCanvas.getContext('2d');
+
+      const stippleCanvas = document.createElement('canvas');
+      stippleCanvas.width = 96;
+      stippleCanvas.height = 96;
+      const stippleCtx = stippleCanvas.getContext('2d');
+      let stipplePattern = null;
+
+      // Pre-rendered offscreen glyph sprite cache (a-z) for 60fps GPU-fast blitting (avoids 700x/frame ctx.font + strokeText)
+      const GLYPH_BASE_PX = 28;
+      const GLYPH_CELL = 44;
+      const glyphSprites = {};
+
+      function lerpHexColor(hexA, hexB, t) {
+        const a = parseInt(hexA.slice(1), 16);
+        const b = parseInt(hexB.slice(1), 16);
+        const r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        const g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        const bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
+        return `rgb(${r},${g},${bl})`;
+      }
+
+      function buildGlyphSprites() {
+        const pal = PRESETS[state.preset];
+        const cAmt = state.wordContrast;
+        // Wide, immediately visible range from light blending green (0%) to rich deep pine-emerald (100%)
+        const inkColor = lerpHexColor('#24B85E', '#023B18', cAmt);
+        const fontWeight = cAmt < 0.35 ? 500 : (cAmt < 0.7 ? 700 : 800);
+        const strokeW = cAmt * 2.8;
+        const chars = 'abcdefghijklmnopqrstuvwxyz';
+        for (let i = 0; i < chars.length; i++) {
+          const ch = chars[i];
+          let c = glyphSprites[ch];
+          if (!c) {
+            c = document.createElement('canvas');
+            c.width = GLYPH_CELL;
+            c.height = GLYPH_CELL;
+            glyphSprites[ch] = c;
+          }
+          const gctx = c.getContext('2d');
+          gctx.clearRect(0, 0, GLYPH_CELL, GLYPH_CELL);
+          gctx.textAlign = 'center';
+          gctx.textBaseline = 'middle';
+          gctx.font = `${fontWeight} ${GLYPH_BASE_PX}px "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive`;
+          gctx.fillStyle = inkColor;
+          gctx.fillText(ch, GLYPH_CELL * 0.5, GLYPH_CELL * 0.52);
+          if (strokeW > 0.15) {
+            gctx.lineWidth = strokeW;
+            gctx.lineJoin = 'round';
+            gctx.strokeStyle = inkColor;
+            gctx.strokeText(ch, GLYPH_CELL * 0.5, GLYPH_CELL * 0.52);
+          }
+        }
+      }
+
+      function buildTextures() {
+        const pal = PRESETS[state.preset];
+        const rand = mulberry32(42071);
+
+        // 1. Background canvas: either crisp pure white (#FFFFFF) or rough cream watercolor paper
+        paperCtx.fillStyle = pal.paper;
+        paperCtx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        if (!pal.pureWhite) {
+          // Soft uneven paper wash patches
+          for (let i = 0; i < 40; i++) {
+            const px = rand() * LOGICAL_W;
+            const py = rand() * LOGICAL_H;
+            const pr = 40 + rand() * 110;
+            const g = paperCtx.createRadialGradient(px, py, 0, px, py, pr);
+            g.addColorStop(0, 'rgba(218, 211, 194, 0.14)');
+            g.addColorStop(1, 'rgba(218, 211, 194, 0)');
+            paperCtx.fillStyle = g;
+            paperCtx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+          }
+
+          // Fine paper tooth & fiber speckles
+          const imgData = paperCtx.getImageData(0, 0, LOGICAL_W, LOGICAL_H);
+          const d = imgData.data;
+          const grainStrength = 10 + state.grainAmount * 14;
+          for (let i = 0; i < d.length; i += 4) {
+            const n = (rand() - 0.5) * grainStrength;
+            d[i] = Math.max(0, Math.min(255, d[i] + n));
+            d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+            d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n * 0.9));
+          }
+          paperCtx.putImageData(imgData, 0, 0);
+
+          // Subtle organic paper fibers
+          paperCtx.save();
+          paperCtx.strokeStyle = 'rgba(155, 146, 128, 0.08)';
+          paperCtx.lineWidth = 0.7;
+          for (let i = 0; i < Math.floor(140 * state.grainAmount); i++) {
+            const fx = rand() * LOGICAL_W;
+            const fy = rand() * LOGICAL_H;
+            const ang = rand() * Math.PI * 2;
+            const len = 3 + rand() * 8;
+            paperCtx.beginPath();
+            paperCtx.moveTo(fx, fy);
+            paperCtx.lineTo(fx + Math.cos(ang) * len, fy + Math.sin(ang) * len);
+            paperCtx.stroke();
+          }
+          paperCtx.restore();
+        }
+
+        // 2. Ultra-fine vintage risograph stipple pattern (crisp micro-dots like printmaking, zero blotchy spots)
+        stippleCtx.clearRect(0, 0, 96, 96);
+        const dotCount = Math.floor(1650 * (0.35 + state.grainAmount * 0.85));
+        for (let i = 0; i < dotCount; i++) {
+          const sx = rand() * 96;
+          const sy = rand() * 96;
+          const sz = 0.55 + rand() * 0.55;
+          const isDark = rand() > 0.48;
+          stippleCtx.fillStyle = isDark
+            ? `rgba(14, 62, 32, ${0.06 + rand() * 0.13})`
+            : `rgba(255, 255, 252, ${0.14 + rand() * 0.24})`;
+          stippleCtx.fillRect(sx, sy, sz, sz);
+        }
+        stipplePattern = ctx.createPattern(stippleCanvas, 'repeat');
+        buildGlyphSprites();
+      }
+
+      // Compute row geometry: sweep from bottom row (numRows - 1) UP to top row (0)
+      function getRowGeometry() {
+        const rowH = LOGICAL_H / state.numRows;
+        return { rowH };
+      }
+
+      function getSwathBounds(rowIdx) {
+        const { rowH } = getRowGeometry();
+        const top = rowIdx === 0 ? -24 : rowIdx * rowH - 5;
+        const bottom = rowIdx === state.numRows - 1 ? LOGICAL_H + 24 : (rowIdx + 1) * rowH + 5;
+        return { top, bottom };
+      }
+
+      // Segment intersection & proximity helper to keep grass lines clean & non-overlapping
+      function segDistSq(ax, ay, bx, by, cx, cy) {
+        const abx = bx - ax, aby = by - ay;
+        const lenSq = abx * abx + aby * aby || 1;
+        const t = Math.max(0, Math.min(1, ((cx - ax) * abx + (cy - ay) * aby) / lenSq));
+        const px = ax + t * abx, py = ay + t * aby;
+        const dx = cx - px, dy = cy - py;
+        return dx * dx + dy * dy;
+      }
+
+      function segmentsTooClose(s1, s2, minDist) {
+        const md2 = minDist * minDist;
+        // Quick AABB reject
+        if (Math.max(s1.x1, s1.x2) + minDist < Math.min(s2.x1, s2.x2) ||
+            Math.min(s1.x1, s1.x2) - minDist > Math.max(s2.x1, s2.x2) ||
+            Math.max(s1.y1, s1.y2) + minDist < Math.min(s2.y1, s2.y2) ||
+            Math.min(s1.y1, s1.y2) - minDist > Math.max(s2.y1, s2.y2)) {
+          return false;
+        }
+        // Check endpoint & midpoint distances
+        const m1x = (s1.x1 + s1.x2) * 0.5, m1y = (s1.y1 + s1.y2) * 0.5;
+        const m2x = (s2.x1 + s2.x2) * 0.5, m2y = (s2.y1 + s2.y2) * 0.5;
+        if (segDistSq(s2.x1, s2.y1, s2.x2, s2.y2, s1.x1, s1.y1) < md2) return true;
+        if (segDistSq(s2.x1, s2.y1, s2.x2, s2.y2, s1.x2, s1.y2) < md2) return true;
+        if (segDistSq(s2.x1, s2.y1, s2.x2, s2.y2, m1x, m1y) < md2) return true;
+        if (segDistSq(s1.x1, s1.y1, s1.x2, s1.y2, s2.x1, s2.y1) < md2) return true;
+        if (segDistSq(s1.x1, s1.y1, s1.x2, s1.y2, s2.x2, s2.y2) < md2) return true;
+        if (segDistSq(s1.x1, s1.y1, s1.x2, s1.y2, m2x, m2y) < md2) return true;
+        // Check segment-segment crossing
+        const d1 = (s2.x2 - s2.x1) * (s1.y1 - s2.y1) - (s2.y2 - s2.y1) * (s1.x1 - s2.x1);
+        const d2 = (s2.x2 - s2.x1) * (s1.y2 - s2.y1) - (s2.y2 - s2.y1) * (s1.x2 - s2.x1);
+        const d3 = (s1.x2 - s1.x1) * (s2.y1 - s1.y1) - (s1.y2 - s1.y1) * (s2.x1 - s1.x1);
+        const d4 = (s1.x2 - s1.x1) * (s2.y2 - s1.y1) - (s1.y2 - s1.y1) * (s2.x2 - s1.x1);
+        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+          return true;
+        }
+        return false;
+      }
+
+      // Exact human side-profile left boundary extracted from reference silhouette (61 samples, y: 0..1)
+      // Shifted leftward by 0.17 so the profile fills most of the canvas with the nose near the left edge
+      const PROFILE_X_RAW = [
+        0.5933, 0.5775, 0.5592, 0.5375, 0.5150, 0.4967, 0.4800, 0.4658, 0.4517, 0.4442,
+        0.4400, 0.4383, 0.4292, 0.4042, 0.3617, 0.3208, 0.2817, 0.2583, 0.2575, 0.2750,
+        0.2958, 0.2958, 0.2800, 0.2742, 0.2808, 0.2833, 0.2667, 0.2692, 0.2825, 0.2825,
+        0.2742, 0.2683, 0.2708, 0.2825, 0.3075, 0.5417, 0.5758, 0.5875, 0.5958, 0.6075,
+        0.6175, 0.6267, 0.6342, 0.6417, 0.6508, 0.6592, 0.6667, 0.6758, 0.6817, 0.6867,
+        0.6908, 0.6892, 0.6658, 0.6508, 0.6392, 0.6292, 0.6167, 0.6042, 0.5917, 0.5733,
+        0.5550
+      ];
+
+      function getProfileEdgeX(y) {
+        const clampedY = Math.max(0, Math.min(LOGICAL_H, y));
+        const t = (clampedY / LOGICAL_H) * (PROFILE_X_RAW.length - 1);
+        const i0 = Math.floor(t);
+        const i1 = Math.min(PROFILE_X_RAW.length - 1, i0 + 1);
+        const frac = t - i0;
+        const rawNorm = PROFILE_X_RAW[i0] * (1 - frac) + PROFILE_X_RAW[i1] * frac;
+        // Shift left so nose tip approaches ~38px from left edge, giving the profile commanding presence
+        const mappedNorm = Math.max(0.06, rawNorm - 0.172);
+        return mappedNorm * LOGICAL_W;
+      }
+
+      function isInsideProfile(x, y, margin) {
+        return x >= getProfileEdgeX(y) + (margin || 0);
+      }
+
+      // Build an individually-varied, organically flowing word (each letter has its own curve, tilt, bounce, size & kerning)
+      function buildOrganicWordLetters(cx, cy, word, rand, pal, sizeScale) {
+        const sScale = sizeScale || 1.0;
+        const baseSize = (10.6 + rand() * 3.0) * sScale;
+        const baseAngle = (rand() - 0.5) * 0.34;
+        const archAmp = (rand() - 0.5) * 7.5;
+        const waveMode = rand() < 0.35;
+        const cosA = Math.cos(baseAngle);
+        const sinA = Math.sin(baseAngle);
+
+        const advances = [];
+        let totalW = 0;
+        for (let c = 0; c < word.length; c++) {
+          const ch = word[c];
+          const narrow = (ch === 'i' || ch === 'l' || ch === 'r' || ch === 't' || ch === 'f');
+          const wide = (ch === 'w' || ch === 'm');
+          const baseAdv = baseSize * (narrow ? 0.43 : (wide ? 0.76 : 0.56));
+          const gapJitter = (rand() < 0.14 ? (1.4 + rand() * 2.4) : (rand() - 0.45) * 1.5);
+          const adv = baseAdv + gapJitter;
+          advances.push(adv);
+          if (c < word.length - 1) totalW += adv;
+        }
+
+        const letters = [];
+        let cursorX = -totalW * 0.5;
+        for (let c = 0; c < word.length; c++) {
+          const u = word.length > 1 ? (c / (word.length - 1)) * 2 - 1 : 0;
+          const curveY = waveMode
+            ? Math.sin(u * Math.PI) * (archAmp * 0.52)
+            : (1 - u * u) * archAmp - archAmp * 0.42;
+          const jitterY = (rand() - 0.5) * 2.4;
+          const localX = cursorX;
+          const localY = curveY + jitterY;
+
+          const lx = cx + localX * cosA - localY * sinA;
+          const ly = cy + localX * sinA + localY * cosA;
+          const slopeAngle = waveMode
+            ? Math.cos(u * Math.PI) * (archAmp * 0.024)
+            : (-2 * u * archAmp) / Math.max(22, totalW);
+
+          const letterSize = baseSize * (0.88 + rand() * 0.24);
+          letters.push({
+            char: word[c],
+            x: lx,
+            y: ly,
+            fontSize: letterSize,
+            angle: baseAngle + slopeAngle + (rand() - 0.5) * 0.24,
+            color: pal.wordInk,
+            phaseOffset: rand() * Math.PI * 2,
+            cut: false,
+            growProgress: 1
+          });
+          cursorX += advances[c];
+        }
+        return letters;
+      }
+
+      // Check whether a grass stroke invades any letter's clearance zone
+      function strokeHitsLetters(bx, by, ctrlX, ctrlY, tipX, tipY, allLetters, pad) {
+        const samples = [
+          [bx, by],
+          [0.25 * bx + 0.5 * ctrlX + 0.25 * tipX, 0.25 * by + 0.5 * ctrlY + 0.25 * tipY],
+          [0.0625 * bx + 0.375 * ctrlX + 0.5625 * tipX, 0.0625 * by + 0.375 * ctrlY + 0.5625 * tipY],
+          [tipX, tipY]
+        ];
+        for (let i = 0; i < allLetters.length; i++) {
+          const lt = allLetters[i];
+          const rx = lt.fontSize * 0.40 + pad;
+          const ry = lt.fontSize * 0.44 + pad;
+          for (let s = 0; s < samples.length; s++) {
+            const dx = samples[s][0] - lt.x;
+            const dy = samples[s][1] - lt.y;
+            if (Math.abs(dx) < rx && Math.abs(dy) < ry) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+
+      function generateMeadow() {
+        const rand = mulberry32(91823 + Math.round(state.density * 100));
+        const pal = PRESETS[state.preset];
+        state.clumps = [];
+        state.fallingLetters = [];
+        state.fallingBlades = [];
+        state.flecks = [];
+
+        // Shuffle emotion word pool
+        const wordPool = [];
+        for (let i = 0; i < EMOTION_WORDS.length * 8; i++) {
+          wordPool.push(EMOTION_WORDS[i % EMOTION_WORDS.length]);
+        }
+        for (let i = wordPool.length - 1; i > 0; i--) {
+          const j = Math.floor(rand() * (i + 1));
+          const tmp = wordPool[i];
+          wordPool[i] = wordPool[j];
+          wordPool[j] = tmp;
+        }
+
+        const allLetters = [];
+        const placedSegs = [];
+        const wordClumps = [];
+        let wPtr = 0;
+
+        // 1a. Option A: Delicate emotion words organically growing along the forehead -> brow -> nose -> lips -> chin -> neck curve
+        // Softly aligned (~65% tangent + organic hand-lettered wobble & breathing gaps) so it feels effortless, never stiffly outlined
+        function buildProfileCurveWord(startY, word, rand, pal, sizeScale) {
+          const baseSize = (9.6 + rand() * 1.9) * sizeScale;
+          const letters = [];
+          let curY = startY;
+          for (let c = 0; c < word.length; c++) {
+            if (curY > LOGICAL_H - 10) break;
+            const ex = getProfileEdgeX(curY);
+            const exPrev = getProfileEdgeX(Math.max(0, curY - 4));
+            const exNext = getProfileEdgeX(Math.min(LOGICAL_H, curY + 4));
+            const tx = exNext - exPrev;
+            const ty = 8;
+            const tLen = Math.hypot(tx, ty) || 1;
+            const ux = tx / tLen;
+            const uy = ty / tLen;
+            // Inward normal pointing into the face silhouette
+            const nx = uy;
+            const ny = -ux;
+
+            // Gentle inward inset + organic jitter so letters never look mechanically pasted to a line
+            const inset = 5.2 + rand() * 3.0;
+            const lx = ex + nx * inset + (rand() - 0.5) * 1.6;
+            const ly = curY + ny * inset + (rand() - 0.5) * 1.4;
+
+            // Keep letter upright-readable while gently leaning with the slope of the face (natural, not upside-down)
+            const slopeRad = Math.atan2(ty, tx) - Math.PI * 0.5; // 0 when vertical, leans left/right with contour
+            const gentleTilt = Math.max(-0.68, Math.min(0.68, slopeRad * 0.62)) + (rand() - 0.5) * 0.22;
+
+            const ch = word[c];
+            const narrow = (ch === 'i' || ch === 'l' || ch === 'r' || ch === 't' || ch === 'f');
+            const letterSize = baseSize * (0.90 + rand() * 0.18);
+            letters.push({
+              char: ch,
+              x: lx,
+              y: ly,
+              fontSize: letterSize,
+              angle: gentleTilt,
+              color: pal.wordInk,
+              phaseOffset: rand() * Math.PI * 2,
+              cut: false,
+              growProgress: 1
+            });
+
+            // Advance along arc length of the profile curve
+            const stepArc = baseSize * (narrow ? 0.62 : 0.78) + (rand() - 0.35) * 1.4;
+            const dyStep = stepArc * Math.max(0.45, Math.abs(uy));
+            curY += dyStep;
+          }
+          return letters;
+        }
+
+        // Curated organic segments along forehead, brow/nose bridge, nose-to-lips, lower lip/chin, jaw/neck, and shoulder
+        // Deliberate breathing gaps between segments keep the edge airy and organic
+        const curvePlacements = [
+          { y: 18,  word: 'quiet'  },
+          { y: 76,  word: 'doubt'  },
+          { y: 132, word: 'anxious'},
+          { y: 194, word: 'sigh'   },
+          { y: 242, word: 'ache'   },
+          { y: 292, word: 'lonely' },
+          { y: 368, word: 'tender' },
+          { y: 446, word: 'calm'   },
+          { y: 520, word: 'hope'   }
+        ];
+
+        for (let pIdx = 0; pIdx < curvePlacements.length; pIdx++) {
+          const cp = curvePlacements[pIdx];
+          const candidateLetters = buildProfileCurveWord(cp.y + (rand() - 0.5) * 6, cp.word, rand, pal, state.wordScale);
+          if (candidateLetters.length < 3) continue;
+
+          let collides = false;
+          for (let a = 0; a < candidateLetters.length && !collides; a++) {
+            const la = candidateLetters[a];
+            for (let b = 0; b < allLetters.length; b++) {
+              const lb = allLetters[b];
+              if (Math.abs(la.x - lb.x) < (la.fontSize + lb.fontSize) * 0.34 + 1.8 &&
+                  Math.abs(la.y - lb.y) < (la.fontSize + lb.fontSize) * 0.36 + 1.8) {
+                collides = true;
+                break;
+              }
+            }
+          }
+          if (collides) continue;
+
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let a = 0; a < candidateLetters.length; a++) {
+            const la = candidateLetters[a];
+            allLetters.push(la);
+            minX = Math.min(minX, la.x - la.fontSize * 0.32);
+            maxX = Math.max(maxX, la.x + la.fontSize * 0.32);
+            minY = Math.min(minY, la.y - la.fontSize * 0.35);
+            maxY = Math.max(maxY, la.y + la.fontSize * 0.35);
+          }
+          const cx = (minX + maxX) * 0.5;
+          const cy = (minY + maxY) * 0.5;
+          const clump = {
+            x: cx, y: cy, minX, maxX, minY, maxY,
+            blades: [], letters: candidateLetters,
+            growDelay: (1 - cy / LOGICAL_H) * 0.50 + (cx / LOGICAL_W) * 0.22 + rand() * 0.22
+          };
+          wordClumps.push(clump);
+          state.clumps.push(clump);
+        }
+
+        // 1b. DENSE HUMAN PROFILE REGION: Pack lush emotion words inside the black silhouette
+        const targetProfileWords = Math.round(88 * state.density);
+        let attempts = 0;
+        while (wordClumps.length < targetProfileWords && attempts < targetProfileWords * 42) {
+          attempts++;
+          const cy = 8 + rand() * (LOGICAL_H - 16);
+          const edgeX = getProfileEdgeX(cy);
+          const availW = LOGICAL_W - edgeX - 8;
+          if (availW < 28) continue;
+
+          const cx = edgeX + 12 + rand() * (availW - 10);
+          const word = wordPool[wPtr % wordPool.length];
+          // ~18% focal hero emotion words get larger editorial scale for clear visual hierarchy
+          const isHero = HERO_WORDS.has(word) && (wPtr % 5 === 0);
+          const heroBoost = isHero ? 1.38 : 1.0;
+          const candidateLetters = buildOrganicWordLetters(cx, cy, word, rand, pal, heroBoost * state.wordScale);
+
+          // Ensure every letter stays cleanly inside the profile silhouette
+          let outside = false;
+          for (let a = 0; a < candidateLetters.length; a++) {
+            const la = candidateLetters[a];
+            if (la.x < getProfileEdgeX(la.y) + 3 || la.x > LOGICAL_W - 3 || la.y < 6 || la.y > LOGICAL_H - 6) {
+              outside = true;
+              break;
+            }
+          }
+          if (outside) continue;
+
+          // Letter-by-letter clearance against existing letters (tight & lush, zero overlap)
+          let collides = false;
+          for (let a = 0; a < candidateLetters.length && !collides; a++) {
+            const la = candidateLetters[a];
+            for (let b = 0; b < allLetters.length; b++) {
+              const lb = allLetters[b];
+              const minX = (la.fontSize + lb.fontSize) * 0.36 + 2.4;
+              const minY = (la.fontSize + lb.fontSize) * 0.40 + 2.2;
+              if (Math.abs(la.x - lb.x) < minX && Math.abs(la.y - lb.y) < minY) {
+                collides = true;
+                break;
+              }
+            }
+          }
+          if (collides) continue;
+
+          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+          for (let a = 0; a < candidateLetters.length; a++) {
+            const la = candidateLetters[a];
+            allLetters.push(la);
+            minX = Math.min(minX, la.x - la.fontSize * 0.34);
+            maxX = Math.max(maxX, la.x + la.fontSize * 0.34);
+            minY = Math.min(minY, la.y - la.fontSize * 0.38);
+            maxY = Math.max(maxY, la.y + la.fontSize * 0.38);
+          }
+
+          const delay = (1 - cy / LOGICAL_H) * 0.50 + (cx / LOGICAL_W) * 0.22 + rand() * 0.22;
+          const clump = {
+            x: cx,
+            y: cy,
+            minX, maxX, minY, maxY,
+            blades: [],
+            letters: candidateLetters,
+            growDelay: delay
+          };
+          wordClumps.push(clump);
+          state.clumps.push(clump);
+          wPtr++;
+        }
+
+        // Helper to add a non-overlapping, letter-avoiding botanical grass blade
+        // Every blade grows UPWARD from its root and arches UP-AND-OUTWARD under gravity (never upside-down or bowl-shaped!)
+        function tryAddBlade(targetBlades, bx, by, len, angle, archUp, width, color, enforceProfile, minSpacing, customLetterPad, isContour) {
+          // Enforce upward botanical growth angle strictly in [-0.97*PI, -0.03*PI]
+          const clampedAngle = Math.max(-Math.PI * 0.97, Math.min(-Math.PI * 0.03, angle));
+          const dx = Math.cos(clampedAngle) * len;
+          const dy = Math.sin(clampedAngle) * len;
+          const tipX = bx + dx;
+          const tipY = by + dy;
+          const leanSign = dx >= 0 ? 1 : -1;
+          const arch = Math.max(0, archUp);
+          // Control point always arches ABOVE the root-to-tip chord, pulling slightly inward toward the vertical stem
+          const ctrlX = (bx + tipX) * 0.5 - leanSign * arch * 0.28;
+          const ctrlY = (by + tipY) * 0.5 - arch;
+
+          if (tipX < 2 || tipX > LOGICAL_W - 1 || tipY < 2 || tipY > LOGICAL_H - 2) return false;
+
+          // Keep profile blades strictly inside the human silhouette so the side-face contour stays razor-sharp
+          if (enforceProfile) {
+            if (bx < getProfileEdgeX(by) - 1 ||
+                tipX < getProfileEdgeX(tipY) - 1 ||
+                ctrlX < getProfileEdgeX(ctrlY) - 1) {
+              return false;
+            }
+          }
+
+          // Strictly avoid ALL emotion-word letters
+          const lPad = customLetterPad !== undefined ? customLetterPad : state.wordPad;
+          if (strokeHitsLetters(bx, by, ctrlX, ctrlY, tipX, tipY, allLetters, lPad)) return false;
+
+          // Avoid crossing/overlapping existing grass strokes while allowing lush dense packing
+          const seg = { x1: bx, y1: by, x2: tipX, y2: tipY };
+          const spacing = minSpacing || 2.1;
+          for (let i = 0; i < placedSegs.length; i++) {
+            if (segmentsTooClose(seg, placedSegs[i], spacing)) return false;
+          }
+
+          placedSegs.push(seg);
+          targetBlades.push({
+            bx,
+            by,
+            len,
+            angle: clampedAngle,
+            curvature: arch,
+            width,
+            color,
+            phaseOffset: rand() * Math.PI * 2,
+            isContour: !!isContour,
+            cut: false,
+            growProgress: 1
+          });
+          return true;
+        }
+
+        // 2. ORGANIC EDGE TUFTS: Upward-growing botanical blades gently framing the gaps between edge words
+        const contourBlades = [];
+        for (let y = 10; y < LOGICAL_H - 8; y += 7.2) {
+          const ex = getProfileEdgeX(y);
+          for (let k = 0; k < 2; k++) {
+            const shadePick = rand();
+            const color = shadePick < 0.55 ? pal.weedMain : (shadePick < 0.85 ? pal.weedAlt : pal.weedDeep);
+            const bx = ex + 2.0 + rand() * 5.5;
+            const by = y + (rand() - 0.5) * 3.5;
+            const len = 8.0 + rand() * 9.5;
+            // Strictly upward-and-rightward botanical fan so blades never poke outside the left silhouette edge
+            const ang = -Math.PI * (0.14 + rand() * 0.42);
+            const isStraight = rand() < 0.34;
+            const archUp = isStraight ? 0.5 : (2.2 + rand() * 4.2);
+            tryAddBlade(contourBlades, bx, by, len, ang, archUp, 1.55 + rand() * 0.45, color, true, 1.95, Math.min(2.4, state.wordPad), false);
+          }
+        }
+        if (contourBlades.length > 0) {
+          const bandMap = {};
+          for (let i = 0; i < contourBlades.length; i++) {
+            const b = contourBlades[i];
+            const bandKey = Math.floor(b.by / 28);
+            if (!bandMap[bandKey]) bandMap[bandKey] = [];
+            bandMap[bandKey].push(b);
+          }
+          Object.keys(bandMap).forEach((k) => {
+            const bList = bandMap[k];
+            const avgY = bList.reduce((acc, item) => acc + item.by, 0) / bList.length;
+            state.clumps.push({
+              x: bList[0].bx,
+              y: avgY,
+              blades: bList,
+              letters: [],
+              growDelay: (1 - avgY / LOGICAL_H) * 0.52 + 0.08
+            });
+          });
+        }
+
+        // 3. FOUNTAIN GRASS CROWNS AROUND EVERY WORD (Faithful to reference: all blades fan UPWARD & OUTWARD from sides/top, zero upside-down strokes!)
+        for (let i = 0; i < wordClumps.length; i++) {
+          const clump = wordClumps[i];
+          const shadePick = rand();
+          const bladeColor = shadePick < 0.55 ? pal.weedMain : (shadePick < 0.85 ? pal.weedAlt : pal.weedDeep);
+          const cx = (clump.minX + clump.maxX) * 0.5;
+          const cy = (clump.minY + clump.maxY) * 0.5;
+          const rx = (clump.maxX - clump.minX) * 0.5 + 3.2;
+          const ry = (clump.maxY - clump.minY) * 0.5 + 2.8;
+
+          const desiredBlades = Math.round((13 + rand() * 7) * state.density);
+          for (let b = 0; b < desiredBlades; b++) {
+            // Strictly upper semicircle fan: from left-outward (-0.95*PI) through straight-up (-0.5*PI) to right-outward (-0.05*PI)
+            const u = desiredBlades > 1 ? b / (desiredBlades - 1) : 0.5; // 0 (left) -> 0.5 (top) -> 1 (right)
+            const theta = -Math.PI * 0.95 + u * Math.PI * 0.90 + (rand() - 0.5) * 0.08;
+            const bx = cx + Math.cos(theta) * (rx + rand() * 2.0);
+            const by = cy + Math.sin(theta) * (ry + rand() * 1.8) + 2.0;
+
+            // Center blades stand straighter & shorter/medium; side blades arch gracefully outward like a real grass tuft!
+            const sideFactor = Math.abs(u - 0.5) * 2; // 0 at center top, 1 at left/right flanks
+            const styleRoll = rand();
+            let len, archUp;
+            if (styleRoll < 0.30) {
+              // Crisp short-to-medium straighter grass shoot
+              len = 7.5 + rand() * 6.5;
+              archUp = 0.6 + sideFactor * 1.6;
+            } else if (styleRoll < 0.76) {
+              // Classic curved grass blade arching over from root
+              len = 11.5 + rand() * 8.0;
+              archUp = 2.0 + sideFactor * (3.2 + rand() * 3.2);
+            } else {
+              // Sweeping outer grass arch framing the clump
+              len = 16.5 + rand() * 9.5;
+              archUp = 3.2 + sideFactor * (4.5 + rand() * 4.2);
+            }
+
+            const outAngle = theta + (rand() - 0.5) * 0.12;
+            const width = 1.45 + rand() * 0.5;
+            tryAddBlade(clump.blades, bx, by, len, outAngle, archUp, width, bladeColor, true, 1.95);
+          }
+        }
+
+        // 4. TRUE SHARED-ROOT FOUNTAIN GRASS TUFTS FILLING GAPS INSIDE THE HUMAN PROFILE (\|// radiating upward from common roots!)
+        const interiorTuftAttempts = Math.round(360 * state.density);
+        for (let i = 0; i < interiorTuftAttempts; i++) {
+          const cy = 12 + rand() * (LOGICAL_H - 16);
+          const edgeX = getProfileEdgeX(cy);
+          const cx = edgeX + 6 + rand() * Math.max(1, LOGICAL_W - edgeX - 10);
+
+          const shadePick = rand();
+          const bladeColor = shadePick < 0.55 ? pal.weedMain : (shadePick < 0.85 ? pal.weedAlt : pal.weedDeep);
+          const blades = [];
+          const count = 5 + Math.floor(rand() * 5); // 5-9 blades fanning from a shared root base
+          const fanSpan = 1.95 + rand() * 0.55;      // wide natural upward fan
+          const centerTilt = (rand() - 0.5) * 0.18;  // very gentle natural lean
+
+          for (let b = 0; b < count; b++) {
+            const frac = count > 1 ? (b / (count - 1) - 0.5) : 0; // -0.5 (left) .. +0.5 (right)
+            const sideFactor = Math.abs(frac) * 2;
+            const ang = -Math.PI * 0.5 + centerTilt + frac * fanSpan + (rand() - 0.5) * 0.08;
+            // Shared root cluster: roots sit tightly together along a subtle upward-curving base
+            const bx = cx + frac * 9.5;
+            const by = cy - sideFactor * 1.2 + (rand() - 0.5) * 1.5;
+            const isStraight = sideFactor < 0.35 && rand() < 0.5;
+            // Inner blades tall & upright, outer blades slightly shorter/sweeping outward
+            const len = (11.0 + rand() * 11.5) * (1.05 - sideFactor * 0.18);
+            const archUp = isStraight ? 0.6 : (1.6 + sideFactor * (3.6 + rand() * 3.8));
+            tryAddBlade(blades, bx, by, len, ang, archUp, 1.45 + rand() * 0.5, bladeColor, true, 1.95);
+          }
+
+          if (blades.length > 0) {
+            const delay = (1 - cy / LOGICAL_H) * 0.52 + rand() * 0.32;
+            state.clumps.push({ x: cx, y: cy, blades, letters: [], growDelay: delay });
+          }
+        }
+
+        // 5. ULTRA-SPARSE LEFT WHITE NEGATIVE SPACE (delicate wisps & solitary floating emotion words, matching reference close-ups)
+        const sparseWordSpots = [
+          { x: 64,  y: 74,  word: 'hope',   withWisp: false },
+          { x: 112, y: 126, word: null,     withWisp: true  },
+          { x: 34,  y: 270, word: null,     withWisp: true  },
+          { x: 88,  y: 416, word: 'lonely', withWisp: true  },
+          { x: 152, y: 468, word: null,     withWisp: true  },
+          { x: 54,  y: 518, word: 'sigh',   withWisp: false },
+          { x: 138, y: 556, word: 'calm',   withWisp: true  }
+        ];
+
+        for (let i = 0; i < sparseWordSpots.length; i++) {
+          const sp = sparseWordSpots[i];
+          // Ensure spot stays comfortably in the left white negative space
+          if (sp.x > getProfileEdgeX(sp.y) - 24) continue;
+
+          let letters = [];
+          const blades = [];
+          if (sp.word) {
+            letters = buildOrganicWordLetters(sp.x, sp.y, sp.word, rand, pal, 1.02);
+            letters.forEach(l => allLetters.push(l));
+          }
+          if (sp.withWisp) {
+            // Dainty 3-to-5 blade radiating grass wisp (like the sparse reference close-up)
+            const wx = sp.word ? sp.x + 24 : sp.x;
+            const wy = sp.word ? sp.y + 6 : sp.y;
+            const wCount = sp.word ? 3 : (4 + Math.floor(rand() * 2));
+            for (let b = 0; b < wCount; b++) {
+              const frac = wCount > 1 ? (b / (wCount - 1) - 0.5) : 0;
+              const ang = -Math.PI * 0.5 + frac * 1.35 + (rand() - 0.5) * 0.14;
+              const bx = wx + frac * 9;
+              const by = wy + Math.abs(frac) * 2.5;
+              const len = 10 + rand() * 14;
+              const curvature = 2.2 + Math.abs(frac) * 2 * (3.5 + rand() * 4.5);
+              tryAddBlade(blades, bx, by, len, ang, curvature, 1.45 + rand() * 0.35, pal.weedMain, false, 2.5);
+            }
+          }
+
+          if (letters.length > 0 || blades.length > 0) {
+            const delay = (1 - sp.y / LOGICAL_H) * 0.52 + rand() * 0.25;
+            state.clumps.push({ x: sp.x, y: sp.y, blades, letters, growDelay: delay });
+          }
+        }
+      }
+
+      function plantUserClump(x, y) {
+        const rand = mulberry32(Math.floor(performance.now() * 1000) & 0xffffffff);
+        const pal = PRESETS[state.preset];
+        const word = EMOTION_WORDS[Math.floor(rand() * EMOTION_WORDS.length)];
+        const letters = buildOrganicWordLetters(x, y, word, rand, pal);
+        const blades = [];
+        const count = 9;
+        for (let b = 0; b < count; b++) {
+          const theta = (b / count) * Math.PI * 2 + (rand() - 0.5) * 0.3;
+          const bx = x + Math.cos(theta) * (word.length * 3.8 + 8);
+          const by = y + Math.sin(theta) * 11;
+          const len = 8 + rand() * 11;
+          const bendDir = Math.cos(theta) >= 0 ? 1 : -1;
+          blades.push({
+            bx,
+            by,
+            len,
+            angle: theta,
+            curvature: rand() < 0.35 ? 0.5 : bendDir * (3 + rand() * 4),
+            width: 1.55 + rand() * 0.5,
+            color: pal.weedMain,
+            phaseOffset: rand() * Math.PI * 2,
+            cut: false,
+            growProgress: 0.05
+          });
+        }
+        letters.forEach(l => { l.growProgress = 0.05; });
+        state.clumps.push({
+          x,
+          y,
+          blades,
+          letters,
+          growDelay: 0,
+          userPlanted: true
+        });
+      }
+
+      function setRowPosition(rowIdx, startFromRight) {
+        // Maintained for compatibility; starts a fresh upper-to-lower sweep
+        startNextRandomRakeStroke(true);
+      }
+
+      // Pick a varied upper-to-lower diagonal or vertical sweep targeting remaining uncut weeds
+      function startNextRandomRakeStroke(isFirst) {
+        // Collect uncut items to bias strokes toward remaining grass so the canvas always clears cleanly
+        const uncut = [];
+        for (let i = 0; i < state.clumps.length; i++) {
+          const c = state.clumps[i];
+          for (let l = 0; l < c.letters.length; l++) {
+            if (!c.letters[l].cut) uncut.push(c.letters[l]);
+          }
+          for (let b = 0; b < c.blades.length; b += 3) {
+            if (!c.blades[b].cut) uncut.push({ x: c.blades[b].bx, y: c.blades[b].by });
+          }
+        }
+
+        if (uncut.length === 0) {
+          state.phase = 'blank';
+          state.phaseTimer = 0;
+          return;
+        }
+
+        // Choose a target point from remaining uncut weeds (first stroke showcases upper-right profile sweeping down)
+        let targetX, targetY, angle;
+        if (isFirst) {
+          targetX = LOGICAL_W * 0.58;
+          targetY = LOGICAL_H * 0.36;
+          angle = -0.22; // gentle upper-right to lower-left diagonal pull
+        } else {
+          const pick = uncut[Math.floor(Math.random() * uncut.length)];
+          targetX = pick.x;
+          targetY = pick.y;
+          // Random pull angle from upper directions (-38 deg to +38 deg around downward vertical)
+          angle = (Math.random() - 0.5) * 1.32;
+        }
+
+        // Direction vector of downward pull: dx = -sin(angle), dy = cos(angle)
+        // With rakeAngle = angle, local (0, -y) is UP-along-head and local (0, +y) is DOWN-along-handle
+        const pullDx = -Math.sin(angle);
+        const pullDy = Math.cos(angle);
+
+        // Compute start point well above the target (upper edge) and end point well below (sweeping downward)
+        const distUp = Math.max(120, (targetY + 55) / Math.max(0.55, pullDy));
+        const distDown = Math.max(150, Math.min(260, (LOGICAL_H - targetY + 60) / Math.max(0.55, pullDy)));
+
+        state.rakeAngle = angle;
+        state.strokeStartX = targetX - pullDx * Math.min(distUp, 360);
+        state.strokeStartY = targetY - pullDy * Math.min(distUp, 360);
+        state.strokeEndX = targetX + pullDx * Math.min(distDown, 440);
+        state.strokeEndY = targetY + pullDy * Math.min(distDown, 440);
+        state.mowerX = state.strokeStartX;
+        state.mowerY = state.strokeStartY;
+        state.strokeProgress = 0;
+        state.strokePause = 0;
+        state.rakeLift = 0;
+        state.strokeIndex++;
+      }
+
+      function resetSimulation() {
+        generateMeadow();
+        state.phase = 'mowing';
+        state.phaseTimer = 0;
+        state.walkDist = 0;
+        state.strokeIndex = 0;
+        startNextRandomRakeStroke(true);
+        // Position visibly in upper-mid right on first frame so the bird's-eye rake is immediately clear
+        state.mowerX = LOGICAL_W * 0.62;
+        state.mowerY = LOGICAL_H * 0.24;
+        state.dragTargetX = state.mowerX;
+        state.dragTargetY = state.mowerY;
+        updatePhaseUI(true);
+      }
+
+      function jumpToPhase(target) {
+        generateMeadow();
+        state.fallingLetters = [];
+        state.fallingBlades = [];
+        state.flecks = [];
+        state.strokeIndex = 0;
+
+        if (target === 'intro') {
+          state.phase = 'intro';
+          state.phaseTimer = 0;
+          state.rakeAngle = -0.22;
+          state.mowerX = LOGICAL_W * 0.62;
+          state.mowerY = LOGICAL_H * 0.24;
+        } else if (target === 'mid') {
+          state.phase = 'mowing';
+          state.phaseTimer = 0;
+          // Pre-rake a few organic diagonal bands from above so mid-progress looks dramatic
+          preRakeDiagonalBands(0.45, true);
+          startNextRandomRakeStroke(false);
+          state.strokeProgress = 0.42;
+          state.mowerX = state.strokeStartX + (state.strokeEndX - state.strokeStartX) * 0.42;
+          state.mowerY = state.strokeStartY + (state.strokeEndY - state.strokeStartY) * 0.42;
+        } else if (target === 'late') {
+          state.phase = 'mowing';
+          state.phaseTimer = 0;
+          preRakeDiagonalBands(0.82, true);
+          startNextRandomRakeStroke(false);
+          state.strokeProgress = 0.48;
+          state.mowerX = state.strokeStartX + (state.strokeEndX - state.strokeStartX) * 0.48;
+          state.mowerY = state.strokeStartY + (state.strokeEndY - state.strokeStartY) * 0.48;
+        } else if (target === 'blank') {
+          state.phase = 'blank';
+          state.phaseTimer = 0;
+          preRakeDiagonalBands(1.0, false);
+        }
+        updatePhaseUI(true);
+      }
+
+      function preRakeDiagonalBands(clearFraction, spawnShower) {
+        const rand = mulberry32(55123);
+        for (let i = 0; i < state.clumps.length; i++) {
+          const clump = state.clumps[i];
+          for (let b = 0; b < clump.blades.length; b++) {
+            const blade = clump.blades[b];
+            const score = (blade.bx * 0.55 + blade.by * 0.45) / (LOGICAL_W * 0.55 + LOGICAL_H * 0.45);
+            if (clearFraction >= 1.0 || score < clearFraction + (Math.sin(blade.bx * 0.05) * 0.08)) {
+              blade.cut = true;
+              if (spawnShower && Math.abs(score - clearFraction) < 0.14 && rand() < 0.35) {
+                spawnFallingBlade(blade, rand() * 0.85);
+              }
+            }
+          }
+          for (let l = 0; l < clump.letters.length; l++) {
+            const lt = clump.letters[l];
+            const score = (lt.x * 0.55 + lt.y * 0.45) / (LOGICAL_W * 0.55 + LOGICAL_H * 0.45);
+            if (clearFraction >= 1.0 || score < clearFraction + (Math.sin(lt.x * 0.05) * 0.08)) {
+              lt.cut = true;
+              if (spawnShower && Math.abs(score - clearFraction) < 0.16 && rand() < 0.65) {
+                spawnFallingLetter(lt, rand() * 1.0);
+              }
+            }
+          }
+        }
+      }
+
+      function spawnFallingLetter(lt, preAge) {
+        const age = preAge || 0;
+        const vx = -10 - Math.random() * 26 + (Math.random() - 0.5) * 28;
+        const vy = -12 + Math.random() * 24;
+        const g = (115 + Math.random() * 55) * state.gravityScale;
+        const particle = {
+          char: lt.char,
+          x: lt.x + vx * age,
+          y: lt.y + vy * age + 0.5 * g * age * age,
+          vx,
+          vy: vy + g * age,
+          gravity: g,
+          angle: lt.angle + (Math.random() - 0.5) * 0.5,
+          angVel: (Math.random() - 0.5) * 2.4,
+          swayAmp: 12 + Math.random() * 20,
+          swayFreq: 2.2 + Math.random() * 2.1,
+          swayPhase: Math.random() * Math.PI * 2,
+          fontSize: lt.fontSize,
+          color: lt.color,
+          life: age,
+          maxLife: 2.6 + Math.random() * 1.6
+        };
+        if (particle.y < LOGICAL_H + 30) {
+          state.fallingLetters.push(particle);
+        }
+      }
+
+      function spawnFallingBlade(blade, preAge) {
+        const age = preAge || 0;
+        const vx = -14 - Math.random() * 24 + (Math.random() - 0.5) * 30;
+        const vy = -18 + Math.random() * 22;
+        const g = (130 + Math.random() * 60) * state.gravityScale;
+        const particle = {
+          x: blade.bx + vx * age,
+          y: blade.by + vy * age + 0.5 * g * age * age,
+          vx,
+          vy: vy + g * age,
+          gravity: g,
+          len: blade.len * (0.72 + Math.random() * 0.32),
+          curveBend: (blade.curvature || 0) * 0.85,
+          width: blade.width,
+          color: blade.color,
+          angle: (Math.random() - 0.5) * Math.PI,
+          angVel: (Math.random() - 0.5) * 4.2,
+          swayAmp: 10 + Math.random() * 16,
+          swayFreq: 2.8 + Math.random() * 2.5,
+          swayPhase: Math.random() * Math.PI * 2,
+          life: age,
+          maxLife: 2.1 + Math.random() * 1.3
+        };
+        if (particle.y < LOGICAL_H + 30) {
+          state.fallingBlades.push(particle);
+        }
+      }
+
+      function spawnFleck(x, y, color) {
+        if (state.flecks.length > 260) return;
+        state.flecks.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: -8 + (Math.random() - 0.5) * 42,
+          vy: -24 - Math.random() * 28,
+          gravity: (165 + Math.random() * 70) * state.gravityScale,
+          size: 1.2 + Math.random() * 2.1,
+          color,
+          life: 0,
+          maxLife: 1.0 + Math.random() * 0.9
+        });
+      }
+
+      function update(dt) {
+        state.time += dt;
+        uiAccum += dt;
+
+        // Grow any user-planted sprouts smoothly
+        for (let i = 0; i < state.clumps.length; i++) {
+          const c = state.clumps[i];
+          if (c.userPlanted) {
+            let done = true;
+            for (let b = 0; b < c.blades.length; b++) {
+              if (c.blades[b].growProgress < 1) {
+                c.blades[b].growProgress = Math.min(1, c.blades[b].growProgress + dt * 2.2 * state.regrowSpeed);
+                done = false;
+              }
+            }
+            for (let l = 0; l < c.letters.length; l++) {
+              if (c.letters[l].growProgress < 1) {
+                c.letters[l].growProgress = Math.min(1, c.letters[l].growProgress + dt * 2.0 * state.regrowSpeed);
+                done = false;
+              }
+            }
+            if (done) c.userPlanted = false;
+          }
+        }
+
+        // Update falling letters
+        for (let i = state.fallingLetters.length - 1; i >= 0; i--) {
+          const p = state.fallingLetters[i];
+          p.life += dt;
+          p.vy += p.gravity * dt;
+          // Gentle air drag so letters flutter like paper/grass clippings
+          p.vy *= Math.pow(0.92, dt * 6);
+          p.vx *= Math.pow(0.86, dt * 6);
+          const flutter = Math.sin(p.life * p.swayFreq + p.swayPhase) * p.swayAmp;
+          p.x += (p.vx + flutter) * dt;
+          p.y += p.vy * dt;
+          p.angle += p.angVel * dt;
+
+          if (p.life >= p.maxLife || p.y > LOGICAL_H + 36) {
+            state.fallingLetters.splice(i, 1);
+          }
+        }
+
+        // Update falling grass blades
+        for (let i = state.fallingBlades.length - 1; i >= 0; i--) {
+          const p = state.fallingBlades[i];
+          p.life += dt;
+          p.vy += p.gravity * dt;
+          p.vy *= Math.pow(0.91, dt * 6);
+          p.vx *= Math.pow(0.85, dt * 6);
+          const flutter = Math.cos(p.life * p.swayFreq + p.swayPhase) * p.swayAmp;
+          p.x += (p.vx + flutter) * dt;
+          p.y += p.vy * dt;
+          p.angle += p.angVel * dt;
+
+          if (p.life >= p.maxLife || p.y > LOGICAL_H + 30) {
+            state.fallingBlades.splice(i, 1);
+          }
+        }
+
+        // Update fine grass flecks
+        for (let i = state.flecks.length - 1; i >= 0; i--) {
+          const f = state.flecks[i];
+          f.life += dt;
+          f.vy += f.gravity * dt;
+          f.x += f.vx * dt;
+          f.y += f.vy * dt;
+          if (f.life >= f.maxLife || f.y > LOGICAL_H + 16) {
+            state.flecks.splice(i, 1);
+          }
+        }
+
+        // Oriented top-down rake head collision: checks exact rotated crossbar box (head at top, width ~72 * scale)
+        function rakeWithOrientedHead(cx, cy, angle, halfW, halfH, vx, vy) {
+          const cosA = Math.cos(-angle);
+          const sinA = Math.sin(-angle);
+          const padBound = halfW + halfH + 8;
+
+          for (let i = 0; i < state.clumps.length; i++) {
+            const clump = state.clumps[i];
+            const blades = clump.blades;
+            for (let b = 0; b < blades.length; b++) {
+              const blade = blades[b];
+              if (blade.cut) continue;
+              const dx = blade.bx - cx;
+              const dy = blade.by - cy;
+              if (Math.abs(dx) > padBound || Math.abs(dy) > padBound) continue;
+              const lx = dx * cosA - dy * sinA;
+              const ly = dx * sinA + dy * cosA;
+              if (Math.abs(lx) <= halfW && Math.abs(ly) <= halfH && (Math.abs(lx) <= halfW * 0.68 || Math.random() < 0.52)) {
+                blade.cut = true;
+                spawnFallingBlade(blade, 0);
+                const lastB = state.fallingBlades[state.fallingBlades.length - 1];
+                if (lastB) {
+                  lastB.vx += vx * 0.18;
+                  lastB.vy += Math.max(0, vy * 0.18);
+                }
+                if (Math.random() < 0.34) spawnFleck(blade.bx, blade.by, blade.color);
+              }
+            }
+            const letters = clump.letters;
+            for (let l = 0; l < letters.length; l++) {
+              const lt = letters[l];
+              if (lt.cut) continue;
+              const dx = lt.x - cx;
+              const dy = lt.y - cy;
+              if (Math.abs(dx) > padBound || Math.abs(dy) > padBound) continue;
+              const lx = dx * cosA - dy * sinA;
+              const ly = dx * sinA + dy * cosA;
+              if (Math.abs(lx) <= halfW && Math.abs(ly) <= halfH && (Math.abs(lx) <= halfW * 0.68 || Math.random() < 0.52)) {
+                lt.cut = true;
+                spawnFallingLetter(lt, 0);
+                const lastL = state.fallingLetters[state.fallingLetters.length - 1];
+                if (lastL) {
+                  lastL.vx += vx * 0.20;
+                  lastL.vy += Math.max(0, vy * 0.20);
+                }
+                if (Math.random() < 0.42) spawnFleck(lt.x, lt.y, lt.color);
+              }
+            }
+          }
+        }
+
+        // Choreography state machine: bird's-eye rake (head up, handle down) sweeping from random upper directions downward, OR user drag
+        const mowerTotalW = LOGICAL_W * state.mowerWidthRatio;
+        const rakeScale = mowerTotalW / 96;
+        const headHalfW = 24 * rakeScale;
+        const headHalfH = 8.0 * rakeScale;
+
+        if (state.controlMode === 'drag' && state.phase === 'mowing') {
+          const raking = state.isDragging || state.pendingRakes.length > 0;
+          for (const point of state.pendingRakes) {
+            rakeWithOrientedHead(point.x, point.y, state.rakeAngle, headHalfW, headHalfH, 0, 0);
+          }
+          state.pendingRakes.length = 0;
+          const prevX = state.mowerX;
+          const prevY = state.mowerY;
+          const follow = Math.min(1, dt * 18);
+          state.mowerX += (state.dragTargetX - state.mowerX) * follow;
+          state.mowerY += (state.dragTargetY - state.mowerY) * follow;
+          const vx = (state.mowerX - prevX) / Math.max(0.008, dt);
+          const vy = (state.mowerY - prevY) / Math.max(0.008, dt);
+          state.dragVelX = vx;
+          state.dragVelY = vy;
+          state.rakeLift += ((state.isDragging ? 0 : 0.35) - state.rakeLift) * Math.min(1, dt * 10);
+
+          // Gently align rake angle with horizontal pull component while always keeping head up & handle down
+          if (state.isDragging) {
+            const speedMag = Math.hypot(vx, vy);
+            if (speedMag > 18) {
+              const desiredAngle = Math.max(-0.78, Math.min(0.78, Math.atan2(-vx, Math.max(45, Math.abs(vy)))));
+              state.rakeAngle += (desiredAngle - state.rakeAngle) * Math.min(1, dt * 8);
+            }
+            rakeWithOrientedHead(state.mowerX, state.mowerY, state.rakeAngle, headHalfW, headHalfH, vx, vy);
+          }
+          if (raking && state.clumps.every(clump =>
+            clump.blades.every(blade => blade.cut) && clump.letters.every(letter => letter.cut))) {
+            state.phase = 'blank';
+            state.phaseTimer = 0;
+          }
+        } else if (state.phase === 'intro') {
+          state.phaseTimer += dt;
+          if (state.phaseTimer >= 0.85) {
+            state.phase = 'mowing';
+            state.phaseTimer = 0;
+            startNextRandomRakeStroke(true);
+          }
+        } else if (state.phase === 'mowing') {
+          if (state.strokePause > 0) {
+            state.strokePause -= dt;
+            state.rakeLift = Math.min(1, state.rakeLift + dt * 5);
+            if (state.strokePause <= 0) {
+              startNextRandomRakeStroke(false);
+            }
+          } else {
+            state.rakeLift = Math.max(0, state.rakeLift - dt * 6);
+            const prevX = state.mowerX;
+            const prevY = state.mowerY;
+            const strokeLen = Math.max(120, Math.hypot(state.strokeEndX - state.strokeStartX, state.strokeEndY - state.strokeStartY));
+            const pullSpeed = 205 * state.speed;
+            state.strokeProgress += (pullSpeed * dt) / strokeLen;
+
+            // Smooth ease-in-out acceleration along the downward pull
+            const p = Math.min(1, state.strokeProgress);
+            const eased = p < 0.15 ? (p / 0.15) * 0.15 : p;
+            state.mowerX = state.strokeStartX + (state.strokeEndX - state.strokeStartX) * eased;
+            state.mowerY = state.strokeStartY + (state.strokeEndY - state.strokeStartY) * eased;
+
+            const vx = (state.mowerX - prevX) / Math.max(0.008, dt);
+            const vy = (state.mowerY - prevY) / Math.max(0.008, dt);
+            rakeWithOrientedHead(state.mowerX, state.mowerY, state.rakeAngle, headHalfW, headHalfH, vx, vy);
+
+            if (state.strokeProgress >= 1) {
+              // Check if any uncut grass remains; if nearly clear (< 8 items), finish cleanly into blank void
+              let remainCount = 0;
+              for (let i = 0; i < state.clumps.length; i++) {
+                const c = state.clumps[i];
+                for (let l = 0; l < c.letters.length; l++) if (!c.letters[l].cut) remainCount++;
+                for (let b = 0; b < c.blades.length; b++) if (!c.blades[b].cut) remainCount++;
+              }
+              if (remainCount <= 10 || state.strokeIndex >= 22) {
+                for (let i = 0; i < state.clumps.length; i++) {
+                  const c = state.clumps[i];
+                  for (let l = 0; l < c.letters.length; l++) {
+                    if (!c.letters[l].cut) { c.letters[l].cut = true; spawnFallingLetter(c.letters[l], 0); }
+                  }
+                  for (let b = 0; b < c.blades.length; b++) {
+                    if (!c.blades[b].cut) { c.blades[b].cut = true; spawnFallingBlade(c.blades[b], 0); }
+                  }
+                }
+                state.phase = 'blank';
+                state.phaseTimer = 0;
+              } else {
+                state.strokePause = 0.22;
+              }
+            }
+          }
+        } else if (state.phase === 'blank') {
+          state.phaseTimer += dt;
+          if (state.loopEnabled && state.fallingLetters.length === 0 && state.phaseTimer >= 2.8) {
+            for (let i = 0; i < state.clumps.length; i++) {
+              const c = state.clumps[i];
+              for (let b = 0; b < c.blades.length; b++) {
+                c.blades[b].cut = false;
+                c.blades[b].growProgress = 0;
+              }
+              for (let l = 0; l < c.letters.length; l++) {
+                c.letters[l].cut = false;
+                c.letters[l].growProgress = 0;
+              }
+            }
+            state.phase = 'regrow';
+            state.phaseTimer = 0;
+            state.strokeIndex = 0;
+          }
+        } else if (state.phase === 'regrow') {
+          state.phaseTimer += dt * state.regrowSpeed;
+          let allGrown = true;
+          for (let i = 0; i < state.clumps.length; i++) {
+            const c = state.clumps[i];
+            const localT = Math.max(0, (state.phaseTimer - c.growDelay * 1.65) / 0.85);
+            const eased = localT >= 1 ? 1 : 1 - Math.pow(1 - localT, 3);
+            if (eased < 1) allGrown = false;
+            for (let b = 0; b < c.blades.length; b++) {
+              c.blades[b].growProgress = eased;
+            }
+            for (let l = 0; l < c.letters.length; l++) {
+              c.letters[l].growProgress = Math.max(0, (eased - 0.25) / 0.75);
+            }
+          }
+          if (allGrown && state.phaseTimer >= 2.6) {
+            state.phase = state.controlMode === 'drag' ? 'mowing' : 'intro';
+            state.phaseTimer = 0;
+          }
+        }
+
+        updatePhaseUI();
+      }
+
+      let lastUiText = '';
+      let lastPctText = '';
+      let uiAccum = 0;
+      function updatePhaseUI(force) {
+        if (!force && uiAccum < 0.14) return;
+        uiAccum = 0;
+
+        let total = 0;
+        let cutCount = 0;
+        for (let i = 0; i < state.clumps.length; i++) {
+          const c = state.clumps[i];
+          const bl = c.blades;
+          const lt = c.letters;
+          total += bl.length + lt.length;
+          for (let b = 0; b < bl.length; b++) if (bl[b].cut) cutCount++;
+          for (let l = 0; l < lt.length; l++) if (lt[l].cut) cutCount++;
+        }
+        const pct = total > 0 ? Math.round((cutCount / total) * 100) : 0;
+
+        const phaseTextMap = {
+          intro: '繁茂生长',
+          mowing: state.controlMode === 'drag'
+            ? (state.isDragging ? '手动拖动耙草中' : '手动模式 · 拖动钉耙')
+            : `俯视多向耙草 · 第 ${Math.max(1, state.strokeIndex)} 耙`,
+          blank: '纯净留白',
+          regrow: '情绪再生'
+        };
+        const nextPhase = phaseTextMap[state.phase] || '运行中';
+        const nextPct = `已清理 ${pct}%`;
+        if (nextPhase !== lastUiText) {
+          phaseLabelEl.textContent = nextPhase;
+          lastUiText = nextPhase;
+        }
+        if (nextPct !== lastPctText) {
+          clearedMetricEl.textContent = nextPct;
+          lastPctText = nextPct;
+        }
+      }
+
+      function drawStandingMeadow() {
+        const t = state.time;
+        const pal = PRESETS[state.preset];
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 1. Batch uncut grass blades by shade (interior blades soften with wordContrast; contour-rim blades stay crisp so the human profile always reads clearly!)
+        const shadeColors = [pal.weedMain, pal.weedAlt, pal.weedDeep];
+        const baseGrassWidth = 1.95 - state.wordContrast * 0.52;
+        const baseGrassAlpha = 1.0 - state.wordContrast * 0.22;
+
+        for (let pass = 0; pass < 2; pass++) {
+          const wantContour = pass === 1;
+          ctx.lineWidth = wantContour ? Math.max(1.52, baseGrassWidth + 0.25) : baseGrassWidth;
+          ctx.globalAlpha = wantContour ? Math.max(0.84, baseGrassAlpha + 0.28) : baseGrassAlpha;
+          for (let s = 0; s < shadeColors.length; s++) {
+            const targetColor = shadeColors[s];
+            ctx.strokeStyle = targetColor;
+            ctx.beginPath();
+            for (let i = 0; i < state.clumps.length; i++) {
+              const blades = state.clumps[i].blades;
+              for (let b = 0; b < blades.length; b++) {
+                const blade = blades[b];
+                if (blade.cut || blade.growProgress <= 0.01 || blade.color !== targetColor || (!!blade.isContour !== wantContour)) continue;
+
+                const gp = blade.growProgress;
+                const swayAmp = wantContour ? 1.2 : 2.1;
+                const windWave = Math.sin(t * 2.15 + blade.phaseOffset + blade.bx * 0.014) * swayAmp * gp;
+                const len = blade.len * gp;
+                const dx = Math.cos(blade.angle) * len;
+                const dy = Math.sin(blade.angle) * len;
+                const leanSign = dx >= 0 ? 1 : -1;
+                const arch = Math.max(0, blade.curvature) * gp;
+                const tipX = blade.bx + dx + windWave;
+                const tipY = blade.by + dy + Math.abs(windWave) * 0.15;
+                const ctrlX = (blade.bx + tipX) * 0.5 - leanSign * arch * 0.28 + windWave * 0.35;
+                const ctrlY = (blade.by + tipY) * 0.5 - arch;
+
+                ctx.moveTo(blade.bx, blade.by);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+              }
+            }
+            ctx.stroke();
+          }
+        }
+
+        ctx.globalAlpha = 1.0;
+        // 2. Blit ALL uncut emotion-word letters from pre-rendered glyph sprites (30x faster than ctx.font + strokeText!)
+        const ratio = GLYPH_CELL / GLYPH_BASE_PX;
+        for (let i = 0; i < state.clumps.length; i++) {
+          const letters = state.clumps[i].letters;
+          for (let l = 0; l < letters.length; l++) {
+            const lt = letters[l];
+            if (lt.cut || lt.growProgress <= 0.02) continue;
+
+            const sprite = glyphSprites[lt.char];
+            if (!sprite) continue;
+
+            const gp = lt.growProgress;
+            const swayX = Math.sin(t * 2.0 + lt.phaseOffset + lt.x * 0.012) * 1.45 * gp;
+            const swayY = Math.cos(t * 1.65 + lt.phaseOffset) * 0.85 * gp;
+            const swayRot = Math.sin(t * 1.85 + lt.phaseOffset) * 0.045 * gp;
+            const drawSize = lt.fontSize * ratio * (gp < 0.99 ? (0.72 + 0.28 * gp) : 1);
+            const half = drawSize * 0.5;
+
+            ctx.save();
+            if (gp < 0.99) ctx.globalAlpha = gp;
+            ctx.translate(lt.x + swayX, lt.y + swayY);
+            ctx.rotate(lt.angle + swayRot);
+            ctx.drawImage(sprite, -half, -half, drawSize, drawSize);
+            ctx.restore();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawFallingDebris() {
+        ctx.save();
+        ctx.lineCap = 'round';
+
+        // Falling curved grass clippings
+        for (let i = 0; i < state.fallingBlades.length; i++) {
+          const p = state.fallingBlades[i];
+          const remain = 1 - p.life / p.maxLife;
+          const alpha = remain > 0.35 ? 1 : Math.max(0, remain / 0.35);
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = p.width;
+          ctx.beginPath();
+          ctx.moveTo(0, p.len * 0.5);
+          ctx.quadraticCurveTo(p.curveBend * 0.45, 0, p.curveBend * 0.2, -p.len * 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Falling emotion letters: subtle 1.15x emphasis pop & extended readability as they cascade down
+        const ratio = GLYPH_CELL / GLYPH_BASE_PX;
+        for (let i = 0; i < state.fallingLetters.length; i++) {
+          const p = state.fallingLetters[i];
+          const sprite = glyphSprites[p.char];
+          if (!sprite) continue;
+          const remain = 1 - p.life / p.maxLife;
+          const alpha = remain > 0.22 ? 1 : Math.max(0, remain / 0.22);
+          const popT = Math.min(1, p.life / 0.22);
+          const fallBoost = 1.0 + (0.08 + state.wordContrast * 0.10) * popT;
+          const drawSize = p.fontSize * ratio * fallBoost;
+          const half = drawSize * 0.5;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          ctx.drawImage(sprite, -half, -half, drawSize, drawSize);
+          ctx.restore();
+        }
+
+        // Tiny kicked-up green flecks
+        for (let i = 0; i < state.flecks.length; i++) {
+          const f = state.flecks[i];
+          const alpha = Math.max(0, 1 - f.life / f.maxLife);
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = f.color;
+          ctx.fillRect(f.x - f.size * 0.5, f.y - f.size * 0.5, f.size, f.size);
+        }
+
+        ctx.restore();
+      }
+
+      // Bird's-Eye Top-Down Garden Rake (俯视鸟瞰钉耙):
+      // NO hand. Cobalt-blue metal rake head at TOP (local y = 0), long natural wooden handle extending DOWNWARD (y: +8..+112)
+      function drawMowerAndOperator() {
+        if (state.phase !== 'mowing' && state.phase !== 'intro' && state.controlMode !== 'drag') return;
+
+        const targetW = LOGICAL_W * state.mowerWidthRatio;
+        const scale = targetW / 96;
+        const liftScale = 1 + state.rakeLift * 0.06;
+
+        ctx.save();
+        ctx.translate(state.mowerX, state.mowerY);
+        ctx.rotate(state.rakeAngle);
+        ctx.scale(scale * liftScale, scale * liftScale);
+
+        if (state.mowerStyle === 'metallic') {
+          drawTopDownMetallicRake(state.rakeLift);
+        } else {
+          drawTopDownIllustratedRake(state.rakeLift);
+        }
+
+        ctx.restore();
+      }
+
+      // Bird's-eye top-down realistic metallic cobalt-blue rake (head at top y=0, handle extending down to y=+114)
+      function drawTopDownMetallicRake(lift) {
+        const tineCount = 13;
+        const halfBar = 36;
+        const shX = 4.5 + lift * 6;
+        const shY = 6.0 + lift * 7;
+
+        // 1. Soft overhead bird's-eye drop shadow cast onto the meadow/paper below
+        ctx.save();
+        ctx.translate(shX, shY);
+        ctx.fillStyle = `rgba(18, 28, 38, ${0.15 - lift * 0.06})`;
+        // Shadow of wooden handle
+        ctx.beginPath();
+        ctx.roundRect(-2.6, 2, 5.2, 164, 2.6);
+        ctx.fill();
+        // Shadow of crossbar
+        ctx.beginPath();
+        ctx.roundRect(-halfBar, -3.5, halfBar * 2, 6.2, 2);
+        ctx.fill();
+        // Shadows of foreshortened top-down tines
+        for (let i = 0; i < tineCount; i++) {
+          const tx = -halfBar + 2.2 + (i / (tineCount - 1)) * (halfBar * 2 - 4.4);
+          ctx.beginPath();
+          ctx.roundRect(tx - 1.1, -9.2, 2.2, 7.2, 1.0);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 2. Long cylindrical natural beech-wood handle extending DOWNWARD (y: +8 .. +114)
+        const woodGrad = ctx.createLinearGradient(-3.0, 0, 3.0, 0);
+        woodGrad.addColorStop(0.0, '#7F5B3B');
+        woodGrad.addColorStop(0.28, '#DFC09C');
+        woodGrad.addColorStop(0.54, '#CCA57D');
+        woodGrad.addColorStop(0.84, '#9B734E');
+        woodGrad.addColorStop(1.0, '#6B492D');
+
+        ctx.beginPath();
+        ctx.roundRect(-2.7, 6, 5.4, 160, 2.7);
+        ctx.fillStyle = woodGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#573B22';
+        ctx.lineWidth = 0.75;
+        ctx.stroke();
+
+        // Subtle brand label wrap on upper-mid wooden shaft (matching reference photo)
+        ctx.fillStyle = '#E8D654';
+        ctx.fillRect(-2.5, 25, 5.0, 10.5);
+        ctx.fillStyle = '#22499B';
+        ctx.fillRect(-2.4, 27.5, 4.8, 2.2);
+        ctx.fillStyle = 'rgba(40, 36, 20, 0.35)';
+        ctx.fillRect(-1.5, 31.2, 3.0, 3.0);
+
+        // Specular wood highlight running vertically down the top ridge of the cylindrical pole
+        ctx.beginPath();
+        ctx.moveTo(-0.9, 10);
+        ctx.lineTo(-0.9, 162);
+        ctx.strokeStyle = 'rgba(255, 249, 238, 0.42)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // 3. Foreshortened top-down curved cobalt-blue steel tines peeking upward from the crossbar (y: -9.5 .. 0)
+        for (let i = 0; i < tineCount; i++) {
+          const tx = -halfBar + 2.2 + (i / (tineCount - 1)) * (halfBar * 2 - 4.4);
+          const tineGrad = ctx.createLinearGradient(tx, -9.5, tx, 0);
+          tineGrad.addColorStop(0.0, '#10214F');
+          tineGrad.addColorStop(0.45, '#254BA1');
+          tineGrad.addColorStop(0.85, '#4A79D6');
+          tineGrad.addColorStop(1.0, '#224594');
+
+          ctx.beginPath();
+          ctx.moveTo(tx - 1.35, -1.5);
+          ctx.lineTo(tx - 0.95, -8.8);
+          ctx.quadraticCurveTo(tx, -10.2, tx + 0.95, -8.8);
+          ctx.lineTo(tx + 1.35, -1.5);
+          ctx.closePath();
+          ctx.fillStyle = tineGrad;
+          ctx.fill();
+          ctx.strokeStyle = '#0D1C42';
+          ctx.lineWidth = 0.55;
+          ctx.stroke();
+
+          // Tiny overhead specular dot on the curved shoulder of each tine
+          ctx.beginPath();
+          ctx.arc(tx - 0.25, -4.5, 0.55, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(205, 228, 255, 0.55)';
+          ctx.fill();
+        }
+
+        // 4. Cobalt-blue forged metallic crossbar viewed from directly above (x: -36..+36, y: -3..+3)
+        const barGrad = ctx.createLinearGradient(0, -3.2, 0, 3.2);
+        barGrad.addColorStop(0.0, '#5E8CE6');
+        barGrad.addColorStop(0.32, '#2D58B8');
+        barGrad.addColorStop(0.75, '#1B3A82');
+        barGrad.addColorStop(1.0, '#0F204D');
+
+        ctx.beginPath();
+        ctx.roundRect(-halfBar, -3.0, halfBar * 2, 6.0, 1.8);
+        ctx.fillStyle = barGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#0D1B40';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+
+        // Crisp metallic highlight ridge across top of crossbar
+        ctx.beginPath();
+        ctx.moveTo(-halfBar + 2, -1.4);
+        ctx.lineTo(halfBar - 2, -1.4);
+        ctx.strokeStyle = 'rgba(220, 236, 255, 0.72)';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // 5. Center cobalt-blue socket ferrule joining crossbar (y=0) to downward wooden handle (y=+15)
+        const ferGrad = ctx.createLinearGradient(-4.2, 0, 4.2, 0);
+        ferGrad.addColorStop(0.0, '#112252');
+        ferGrad.addColorStop(0.32, '#5382DF');
+        ferGrad.addColorStop(0.62, '#244A9E');
+        ferGrad.addColorStop(1.0, '#0F1F4A');
+
+        ctx.beginPath();
+        ctx.moveTo(-4.8, -1.5);
+        ctx.lineTo(4.8, -1.5);
+        ctx.lineTo(3.4, 15.5);
+        ctx.quadraticCurveTo(0, 17.0, -3.4, 15.5);
+        ctx.closePath();
+        ctx.fillStyle = ferGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#0D1B40';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // Overhead steel rivet bolt securing ferrule to wood shaft
+        ctx.beginPath();
+        ctx.arc(0, 10.5, 1.1, 0, Math.PI * 2);
+        ctx.fillStyle = '#E6EFF8';
+        ctx.fill();
+        ctx.strokeStyle = '#182F68';
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+
+      // Bird's-eye top-down retro illustrated stipple rake (head at top, wood handle extending down)
+      function drawTopDownIllustratedRake(lift) {
+        const tineCount = 13;
+        const halfBar = 36;
+
+        // Subtle flat graphic offset shadow
+        ctx.save();
+        ctx.translate(3.5 + lift * 4, 4.5 + lift * 5);
+        ctx.fillStyle = 'rgba(20, 48, 32, 0.10)';
+        ctx.beginPath();
+        ctx.roundRect(-2.7, 5, 5.4, 161, 2.7);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-halfBar, -3.0, halfBar * 2, 6.0, 1.8);
+        ctx.fill();
+        ctx.restore();
+
+        // Wooden handle extending downward
+        ctx.beginPath();
+        ctx.roundRect(-2.7, 6, 5.4, 160, 2.7);
+        ctx.fillStyle = '#D9B48B';
+        ctx.fill();
+        if (stipplePattern) {
+          ctx.fillStyle = stipplePattern;
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#144226';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Top-down foreshortened blue tines
+        ctx.fillStyle = '#2B56B5';
+        ctx.strokeStyle = '#102454';
+        ctx.lineWidth = 1.05;
+        for (let i = 0; i < tineCount; i++) {
+          const tx = -halfBar + 2.2 + (i / (tineCount - 1)) * (halfBar * 2 - 4.4);
+          ctx.beginPath();
+          ctx.moveTo(tx - 1.3, -1.5);
+          ctx.lineTo(tx - 0.9, -8.5);
+          ctx.quadraticCurveTo(tx, -9.8, tx + 0.9, -8.5);
+          ctx.lineTo(tx + 1.3, -1.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Crossbar
+        ctx.beginPath();
+        ctx.roundRect(-halfBar, -3.0, halfBar * 2, 6.0, 1.8);
+        ctx.fillStyle = '#2B56B5';
+        ctx.fill();
+        if (stipplePattern) {
+          ctx.fillStyle = stipplePattern;
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#102454';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // Ferrule
+        ctx.beginPath();
+        ctx.moveTo(-4.6, -1.5);
+        ctx.lineTo(4.6, -1.5);
+        ctx.lineTo(3.3, 15.2);
+        ctx.quadraticCurveTo(0, 16.6, -3.3, 15.2);
+        ctx.closePath();
+        ctx.fillStyle = '#254C9E';
+        ctx.fill();
+        if (stipplePattern) {
+          ctx.fillStyle = stipplePattern;
+          ctx.fill();
+        }
+        ctx.strokeStyle = '#102454';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+      }
+
+      function render() {
+        // 1. Warm off-white rough paper canvas
+        ctx.drawImage(paperCanvas, 0, 0, LOGICAL_W, LOGICAL_H);
+
+        // 2. Lush uncut green emotion weeds
+        drawStandingMeadow();
+
+        // 3. Falling individual full-size green letters & grass clippings
+        drawFallingDebris();
+
+        // 4. Retro red-green lawnmower & pale-green operator (1/5 width parallel side view)
+        drawMowerAndOperator();
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(LOGICAL_W * dpr);
+        canvas.height = Math.round(LOGICAL_H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildTextures();
+        render();
+      }
+
+      // Animation loop
+      let rafId = null;
+      let lastTs = 0;
+      function frame(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.playing) {
+          update(dt);
+        }
+        render();
+        rafId = requestAnimationFrame(frame);
+      }
+
+      // Direct drag-to-rake interaction on canvas (mouse & touch)
+      function setControlMode(mode) {
+        state.controlMode = mode;
+        document.querySelectorAll('[data-control-mode]').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-control-mode') === mode);
+        });
+        if (mode === 'drag') {
+          state.phase = 'mowing';
+          if (state.mowerX < -20 || state.mowerX > LOGICAL_W - 20) {
+            state.dragTargetX = LOGICAL_W * 0.52;
+            state.dragTargetY = LOGICAL_H * 0.78;
+            state.mowerX = state.dragTargetX;
+            state.mowerY = state.dragTargetY;
+          }
+        }
+        updatePhaseUI(true);
+      }
+
+      function canvasCoordsFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * LOGICAL_W,
+          y: ((e.clientY - rect.top) / rect.height) * LOGICAL_H
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!e.isPrimary || e.button !== 0 || state.phase === 'blank' || state.phase === 'regrow') return;
+        const pt = canvasCoordsFromEvent(e);
+        state.pendingRakes.push(pt);
+        if (state.controlMode !== 'drag') {
+          setControlMode('drag');
+        }
+        state.isDragging = true;
+        // Center the bird's-eye rake head directly under the pointer/finger (handle trails downward)
+        state.dragTargetX = pt.x;
+        state.dragTargetY = pt.y;
+        state.mowerX = pt.x;
+        state.mowerY = pt.y;
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        updatePhaseUI(true);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!e.isPrimary || !state.isDragging) return;
+        const pt = canvasCoordsFromEvent(e);
+        state.dragTargetX = pt.x;
+        state.dragTargetY = pt.y;
+      });
+
+      function endDrag(e) {
+        if (!e.isPrimary || !state.isDragging) return;
+        state.isDragging = false;
+        if (canvas.releasePointerCapture && e && e.pointerId !== undefined) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        }
+        updatePhaseUI(true);
+      }
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+
+      document.querySelectorAll('[data-control-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          setControlMode(btn.getAttribute('data-control-mode'));
+        });
+      });
+
+      // Controls wiring
+      btnPlayPause.addEventListener('click', () => {
+        state.playing = !state.playing;
+        btnPlayPause.textContent = state.playing ? '暂停' : '继续播放';
+      });
+
+      btnRestart.addEventListener('click', () => {
+        state.playing = true;
+        btnPlayPause.textContent = '暂停';
+        resetSimulation();
+      });
+
+      btnCleanMode.addEventListener('click', () => {
+        studioEl.classList.add('clean-mode');
+      });
+
+      btnShowPanel.addEventListener('click', () => {
+        studioEl.classList.remove('clean-mode');
+      });
+
+      document.querySelectorAll('[data-phase]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          jumpToPhase(btn.getAttribute('data-phase'));
+        });
+      });
+
+      document.querySelectorAll('[data-mower-style]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-mower-style]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.mowerStyle = btn.getAttribute('data-mower-style');
+          render();
+        });
+      });
+
+      ctrlSpeed.addEventListener('input', () => {
+        state.speed = parseFloat(ctrlSpeed.value);
+        valSpeed.textContent = `${state.speed.toFixed(2).replace(/\.00$/, '.0')}x`;
+      });
+
+      ctrlRegrowSpeed.addEventListener('input', () => {
+        state.regrowSpeed = parseFloat(ctrlRegrowSpeed.value);
+        valRegrowSpeed.textContent = `${state.regrowSpeed.toFixed(2).replace(/\.00$/, '.0')}x`;
+      });
+
+      ctrlDensity.addEventListener('input', () => {
+        state.density = parseFloat(ctrlDensity.value);
+        valDensity.textContent = `${Math.round(state.density * 100)}%`;
+        resetSimulation();
+      });
+
+      ctrlWordScale.addEventListener('input', () => {
+        state.wordScale = parseFloat(ctrlWordScale.value);
+        valWordScale.textContent = `${state.wordScale.toFixed(2)}x`;
+        resetSimulation();
+      });
+
+      ctrlWordContrast.addEventListener('input', () => {
+        state.wordContrast = parseFloat(ctrlWordContrast.value) / 100;
+        valWordContrast.textContent = `${Math.round(state.wordContrast * 100)}%`;
+        buildGlyphSprites();
+        render();
+      });
+
+      ctrlWordPad.addEventListener('input', () => {
+        state.wordPad = parseFloat(ctrlWordPad.value);
+        valWordPad.textContent = `${state.wordPad.toFixed(1)}px`;
+        resetSimulation();
+      });
+
+      ctrlMowerScale.addEventListener('input', () => {
+        state.mowerWidthRatio = parseFloat(ctrlMowerScale.value);
+        valMowerScale.textContent = `${Math.round(state.mowerWidthRatio * 100)}%`;
+        render();
+      });
+
+      ctrlGravity.addEventListener('input', () => {
+        state.gravityScale = parseFloat(ctrlGravity.value);
+        valGravity.textContent = `${state.gravityScale.toFixed(2).replace(/\.00$/, '.0')}x`;
+      });
+
+      ctrlGrain.addEventListener('input', () => {
+        state.grainAmount = parseFloat(ctrlGrain.value);
+        valGrain.textContent = `${Math.round(state.grainAmount * 100)}%`;
+        buildTextures();
+        render();
+      });
+
+      ctrlLoop.addEventListener('change', () => {
+        state.loopEnabled = ctrlLoop.checked;
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Initialize
+      resizeCanvas();
+      resetSimulation();
+      // Start directly in mid-first-row or brief lush intro so opening frame is alive and rich
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
