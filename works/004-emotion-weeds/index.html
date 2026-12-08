@@ -476,17 +476,17 @@
         <div class="control-item">
           <div class="control-head">
             <span class="control-name">自动耙草速度</span>
-            <span class="control-val" id="valSpeed">1.0x</span>
+            <span class="control-val" id="valSpeed">1.55x</span>
           </div>
-          <input type="range" id="ctrlSpeed" min="0.35" max="2.4" step="0.05" value="1.0" />
+          <input type="range" id="ctrlSpeed" min="0.35" max="2.4" step="0.05" value="1.55" />
         </div>
 
         <div class="control-item">
           <div class="control-head">
             <span class="control-name">杂草生成速度</span>
-            <span class="control-val" id="valRegrowSpeed">1.0x</span>
+            <span class="control-val" id="valRegrowSpeed">0.35x</span>
           </div>
-          <input type="range" id="ctrlRegrowSpeed" min="0.25" max="2.5" step="0.05" value="1.0" />
+          <input type="range" id="ctrlRegrowSpeed" min="0.25" max="2.5" step="0.05" value="0.35" />
         </div>
 
         <div class="control-item">
@@ -508,9 +508,9 @@
         <div class="control-item">
           <div class="control-head">
             <span class="control-name">文字突出对比（粗细/深浅）</span>
-            <span class="control-val" id="valWordContrast">50%</span>
+            <span class="control-val" id="valWordContrast">30%</span>
           </div>
-          <input type="range" id="ctrlWordContrast" min="0" max="100" step="5" value="50" />
+          <input type="range" id="ctrlWordContrast" min="0" max="100" step="5" value="30" />
         </div>
 
         <div class="control-item">
@@ -678,11 +678,11 @@
         strokeEndY: 660,
         strokeProgress: 0,
         strokePause: 0,
-        speed: 1.0,
-        regrowSpeed: 1.0,
+        speed: 1.55,
+        regrowSpeed: 0.35,
         density: 1.0,
         wordScale: 1.10,
-        wordContrast: 0.50,
+        wordContrast: 0.30,
         wordPad: 2.4,
         mowerWidthRatio: 0.30,
         gravityScale: 1.0,
@@ -1824,14 +1824,12 @@
         const headHalfW = 24 * rakeScale;
         const headHalfH = 8.0 * rakeScale;
 
-        if (state.controlMode === 'drag') {
+        if (state.controlMode === 'drag' && state.phase === 'mowing') {
+          const raking = state.isDragging || state.pendingRakes.length > 0;
           for (const point of state.pendingRakes) {
             rakeWithOrientedHead(point.x, point.y, state.rakeAngle, headHalfW, headHalfH, 0, 0);
           }
           state.pendingRakes.length = 0;
-          if (state.phase === 'intro' || state.phase === 'blank') {
-            state.phase = 'mowing';
-          }
           const prevX = state.mowerX;
           const prevY = state.mowerY;
           const follow = Math.min(1, dt * 18);
@@ -1851,6 +1849,11 @@
               state.rakeAngle += (desiredAngle - state.rakeAngle) * Math.min(1, dt * 8);
             }
             rakeWithOrientedHead(state.mowerX, state.mowerY, state.rakeAngle, headHalfW, headHalfH, vx, vy);
+          }
+          if (raking && state.clumps.every(clump =>
+            clump.blades.every(blade => blade.cut) && clump.letters.every(letter => letter.cut))) {
+            state.phase = 'blank';
+            state.phaseTimer = 0;
           }
         } else if (state.phase === 'intro') {
           state.phaseTimer += dt;
@@ -1943,7 +1946,7 @@
             }
           }
           if (allGrown && state.phaseTimer >= 2.6) {
-            state.phase = 'intro';
+            state.phase = state.controlMode === 'drag' ? 'mowing' : 'intro';
             state.phaseTimer = 0;
           }
         }
@@ -2429,7 +2432,7 @@
       }
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (!e.isPrimary || e.button !== 0) return;
+        if (!e.isPrimary || e.button !== 0 || state.phase === 'blank' || state.phase === 'regrow') return;
         const pt = canvasCoordsFromEvent(e);
         state.pendingRakes.push(pt);
         if (state.controlMode !== 'drag') {

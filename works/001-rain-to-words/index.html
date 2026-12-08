@@ -63,7 +63,7 @@ let chars = [], parts = [], drops = [], ripples = [], dots = [], moonArcs = [], 
 let T = 0, Tc = 40, ready = false, rainAcc = 0, spawnQueue = [], spawnIdx = 0, finale = false, finaleT = 0, turbS = 1;
 let grainLayer, inkCv, inkCtx, tmpCv, tmpCtx, maskCv, maskCtx;
 let resizeTimer = null;
-let sequenceTime = 0, advancing = false, clickTurnUntil = 0;
+let clickTurnUntil = 0;
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============ 工具 ============ */
@@ -295,7 +295,7 @@ function buildLayers() {
 
 /* ============ 雨与涟漪 ============ */
 function spawnDrop(part) {
-  const heavy = !!part, rI = rainIntensity(advancing ? sequenceTime : Math.min(sequenceTime, 8)), drz = !heavy && rI < 0.05;   // drz：最后的细雨
+  const heavy = !!part, rI = rainIntensity(T), drz = !heavy && rI < 0.05;   // drz：最后的细雨
   drops.push({
     ix: heavy ? part.sx : Math.random() * W, iy: heavy ? part.sy : Math.random() * H, t0: T,
     fall: heavy ? 0.5 : rand(0.28, 0.5), travel: H * (heavy ? 1.1 : rand(0.8, 1.3)),
@@ -326,7 +326,7 @@ function splash(x, y, n, sp) {
   }
 }
 function impact(d) {
-  const rI = rainIntensity(advancing ? sequenceTime : Math.min(sequenceTime, 8));
+  const rI = rainIntensity(T);
   if (d.part) {
     const p = d.part;
     Object.assign(p, { spawned: true, bornT: T, x: d.ix, y: d.iy, ang: Math.random() * Math.PI * 2, angV: rand(-2.5, 2.5),
@@ -377,18 +377,18 @@ function arrive(p) {
 
 /* ============ 更新 ============ */
 function update(dt) {
-  const rI = rainIntensity(advancing ? sequenceTime : Math.min(sequenceTime, 8)), turb = turbulence(advancing ? sequenceTime : Math.min(sequenceTime, 8));
+  const rI = rainIntensity(T), turb = turbulence(T);
   turbS += (turb - turbS) * Math.min(1, dt * 2.5);
 
   // 大雨渐停，但最后仍留着稀疏的细雨，一直下着
-  rainAcc += (200 * Math.pow(rI, 1.6) + 2.2 * smoother((sequenceTime - 18) / 12)) * dt;
+  rainAcc += (200 * Math.pow(rI, 1.6) + 2.2 * smoother((T - 18) / 12)) * dt;
   while (rainAcc >= 1) { rainAcc--; spawnDrop(null); }
   while (spawnIdx < spawnQueue.length && spawnQueue[spawnIdx].spawnT <= T) spawnDrop(spawnQueue[spawnIdx++]);
   for (let i = drops.length - 1; i >= 0; i--) { const d = drops[i]; if (T >= d.t0 + d.fall) { impact(d); drops.splice(i, 1); } }
 
   for (const p of parts) {
     if (!p.spawned || p.arrived) continue;
-    if (sequenceTime >= p.gStart) {
+    if (T >= p.gStart) {
       if (!p.gInit) {
         p.ang = wrapAngle(p.ang);
         const dx = p.hx - p.x, dy = p.hy - p.y, Lh = Math.hypot(dx, dy) || 1;
@@ -396,7 +396,7 @@ function update(dt) {
         p.arc = (Math.random() < 0.5 ? -1 : 1) * rand(0.12, 0.34) * Math.min(Lh, 320);
         p.gInit = true;
       }
-      p.pr = Math.min(1, (sequenceTime - p.gStart) / p.gDur);
+      p.pr = Math.min(1, (T - p.gStart) / p.gDur);
       p.g = smoother(p.pr);
       if (p.pr >= 1) { arrive(p); continue; }
     }
@@ -466,7 +466,7 @@ function makeMoonArcs() {
 }
 function computeMoon() {
   for (const a of moonArcs) {
-    const p = smoother((sequenceTime - a.t0) / (a.t1 - a.t0)), q = 1 - p;
+    const p = smoother((T - a.t0) / (a.t1 - a.t0)), q = 1 - p;
     a.cx = moon.x + q * (a.sx + (noise(a.ph, T * 0.12) - 0.5) * W * 0.3);
     a.cy = moon.y + q * (a.sy + (noise(a.ph + 30, T * 0.12) - 0.5) * H * 0.2);
     a.r = moon.r * lerpN(a.rs * (1 + 0.08 * Math.sin(T * 1.3 + a.ph)), 1, p);
@@ -603,14 +603,14 @@ function render() {
 function restart(play) {
   W = width; H = height;
   noiseSeed((Math.random() * 1e9) | 0);
-  sequenceTime = 0; advancing = false; clickTurnUntil = 0;
+  clickTurnUntil = 0;
   T = 0; drops = []; ripples = []; dots = []; bubbles = []; rainAcc = 0; finale = false; turbS = 1;
   layout(); schedule(); buildLayers();
   if (reduceMotion && !play) skipToEnd();
   computeMoon();
 }
 function skipToEnd() {
-  advancing = true; sequenceTime = T = Tc + 20; turbS = 0; finale = true; finaleT = -100;
+  T = Tc + 20; turbS = 0; finale = true; finaleT = -100;
   parts.forEach(p => { p.spawned = true; p.arrived = true; p.arrT = -10; p.bornT = -10; });
   spawnIdx = spawnQueue.length;
 }
@@ -625,7 +625,6 @@ function draw() {
   if (!ready) { background(28, 43, 220); return; }
   const dt = Math.min(deltaTime / 1000, 0.05);
   T += dt;
-  sequenceTime = advancing ? sequenceTime + dt : Math.min(12, sequenceTime + dt);
   update(dt); render();
 }
 function windowResized() {
@@ -649,10 +648,6 @@ function mousePressed(e) {
     if (p.spawned && !p.arrived) p.angV += rand(5, 8) * (Math.random() < 0.5 ? -1 : 1);
   }
   clickTurnUntil = T + 2;
-  if (!advancing) {
-    sequenceTime = 12;
-    advancing = true;
-  }
   return false;
 }
 </script>
