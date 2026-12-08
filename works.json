@@ -27,6 +27,15 @@
       "description": "Tear the paper to reveal a living field of color, drifting fragments, and butterflies.",
       "medium": "Canvas 2D / WebGL",
       "cover": "assets/cover.png"
+    },
+    {
+      "id": "004-emotion-weeds",
+      "title": "情绪杂草",
+      "status": "published",
+      "date": "2026-12-08",
+      "description": "Click or drag the rake to clear a meadow of emotional weeds.",
+      "medium": "Canvas 2D",
+      "cover": "assets/cover.png"
     }
   ]
 }
