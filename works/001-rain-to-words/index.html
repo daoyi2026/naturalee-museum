@@ -643,7 +643,7 @@ function mousePressed(e) {
   const bounds = e.target.getBoundingClientRect();
   const x = (point.clientX - bounds.left) * W / bounds.width;
   const y = (point.clientY - bounds.top) * H / bounds.height;
-  addRipple(x, y, Math.min(W, H) * 0.68, 2.1, 3, 0.95, 2.2, 150, true);
+  addRipple(x, y, Math.min(W, H) * 0.27, 1.4, 2, 0.48, 1.25, 95, false);
   for (const p of parts) {
     if (p.spawned && !p.arrived) p.angV += rand(5, 8) * (Math.random() < 0.5 ? -1 : 1);
   }
