@@ -868,7 +868,7 @@
         return candidates[Math.floor(Math.random() * candidates.length)];
       }
 
-      function triggerSingleTearAt(lx, ly) {
+      function triggerSingleTearAt(lx, ly, dragRadius) {
         clickCount++;
         if (state === "idle") {
           state = "tearing";
@@ -877,7 +877,7 @@
         const sizeRoll = Math.random();
         const accelScale = 1 + Math.min(0.55, clickCount * 0.06 * params.accelMul);
         const baseR = (sizeRoll < 0.30 ? 20 + Math.random() * 12 : 26 + Math.random() * 20) * accelScale;
-        createHole(lx, ly, Math.min(86, baseR));
+        createHole(lx, ly, Math.min(86, dragRadius ?? baseR));
 
         openRatio = computeOpenRatio();
         if (openRatio >= 0.76) {
@@ -1826,9 +1826,47 @@
       }
 
       // Wire interactions & controls
-      canvasFrame.addEventListener("pointerdown", function (e) {
+      let pull = null;
+      function paperPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * LOGICAL_W / rect.width,
+          y: (e.clientY - rect.top) * LOGICAL_H / rect.height
+        };
+      }
+
+      canvasFrame.addEventListener("pointerdown", e => {
+        if (!e.isPrimary || e.button !== 0) return;
         e.preventDefault();
+        if (state === "idle" || state === "tearing") {
+          pull = { ...paperPoint(e), id: e.pointerId };
+          canvasFrame.setPointerCapture(e.pointerId);
+        }
         handlePaperClick(e.clientX, e.clientY);
+      });
+
+      canvasFrame.addEventListener("pointermove", e => {
+        if (pull?.id !== e.pointerId || state !== "tearing") return;
+        const point = paperPoint(e);
+        if (point.x < 0 || point.x > LOGICAL_W || point.y < 0 || point.y > LOGICAL_H) return;
+        const dx = point.x - pull.x;
+        const dy = point.y - pull.y;
+        const distance = Math.hypot(dx, dy);
+        const spacing = 18;
+        for (let step = spacing; step <= distance && state === "tearing"; step += spacing) {
+          const x = pull.x + dx * step / distance;
+          const y = pull.y + dy * step / distance;
+          triggerSingleTearAt(x, y, 15 + Math.random() * 6);
+        }
+        const traveled = Math.floor(distance / spacing) * spacing;
+        if (traveled) {
+          pull.x += dx * traveled / distance;
+          pull.y += dy * traveled / distance;
+        }
+      });
+
+      canvasFrame.addEventListener("lostpointercapture", e => {
+        if (pull?.id === e.pointerId) pull = null;
       });
 
       window.addEventListener("resize", setupCanvasResolution);

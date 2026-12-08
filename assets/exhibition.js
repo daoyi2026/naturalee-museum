@@ -7,7 +7,7 @@ const dialog = select("catalog-dialog");
 const hints = {
   "001-rain-to-words": "轻触水面，激起涟漪",
   "002-silver-clock": "自动播放 · 循环",
-  "003-paper-spring": "点击白纸，撕开春色",
+  "003-paper-spring": "点击或拖动白纸，撕开春色",
   "004-emotion-weeds": "点击或拖动钉耙"
 };
 
