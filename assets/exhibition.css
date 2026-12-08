@@ -68,3 +68,5 @@ body.immersive .artwork-frame { width: min(100%, 450px, calc((100dvh - 88px) * .
   .placard { max-width: 420px; justify-self: center; border-inline-start: 0; padding-inline-start: 0; }
 }
 @media (max-width: 385px) { .brand em { display: none; } }
+
+.artwork-frame.flush-frame { box-shadow: var(--shadow); }
