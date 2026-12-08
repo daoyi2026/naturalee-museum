@@ -70,3 +70,7 @@ body.immersive .artwork-frame { width: min(100%, 450px, calc((100dvh - 88px) * .
 @media (max-width: 385px) { .brand em { display: none; } }
 
 .artwork-frame.flush-frame { box-shadow: var(--shadow); }
+
+.catalog li img { flex: 0 0 42px; }
+.catalog-titles { display: grid; gap: 4px; min-width: 0; }
+.catalog-title-en { color: var(--muted); font: 13px/1.35 Georgia, serif; }

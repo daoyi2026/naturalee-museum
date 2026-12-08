@@ -89,7 +89,19 @@ try {
     cover.alt = "";
     cover.loading = "lazy";
     cover.src = link.href + item.cover.split("/").map(encodeURIComponent).join("/");
-    link.append(cover, item.title);
+    const titles = document.createElement("span");
+    titles.className = "catalog-titles";
+    const title = document.createElement("span");
+    title.textContent = item.title;
+    titles.append(title);
+    if (item.englishTitle) {
+      const english = document.createElement("span");
+      english.className = "catalog-title-en";
+      english.lang = "en";
+      english.textContent = item.englishTitle;
+      titles.append(english);
+    }
+    link.append(cover, titles);
     row.append(link);
     list.append(row);
   }

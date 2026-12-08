@@ -4,6 +4,7 @@
     {
       "id": "001-rain-to-words",
       "title": "你的思想如同水",
+      "englishTitle": "Rain to Words",
       "status": "published",
       "date": "2026-11-21",
       "description": "Rain stirs scattered strokes into motion; as the water settles, a quiet thought gathers into words.",
@@ -13,6 +14,7 @@
     {
       "id": "002-silver-clock",
       "title": "思绪是搅动时间的飞鸟",
+      "englishTitle": "Silver Clock — The Birds of Time",
       "status": "published",
       "date": "2026-11-20",
       "description": "A silver clock fractures into birds, drifts through Klein-blue space, and returns to reconstruct time.",
@@ -22,6 +24,7 @@
     {
       "id": "003-paper-spring",
       "title": "破纸见春心",
+      "englishTitle": "Paper Spring",
       "status": "published",
       "date": "2026-12-04",
       "description": "Tear the paper to reveal a living field of color, drifting fragments, and butterflies.",
@@ -31,6 +34,7 @@
     {
       "id": "004-emotion-weeds",
       "title": "情绪杂草",
+      "englishTitle": "Emotion Weeds",
       "status": "published",
       "date": "2026-12-08",
       "description": "Click or drag the rake to clear a meadow of emotional weeds.",
