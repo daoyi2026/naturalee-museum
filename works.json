@@ -40,6 +40,16 @@
       "description": "Click or drag the rake to clear a meadow of emotional weeds.",
       "medium": "Canvas 2D",
       "cover": "assets/cover.png"
+    },
+    {
+      "id": "005-sphere-afterglow",
+      "title": "穿球余光",
+      "englishTitle": "Sphere Afterglow",
+      "status": "published",
+      "date": "2026-12-29",
+      "description": "Luminous paths cross a glass sphere and unfold into a field of curved blossoms. Drag to rotate the view.",
+      "medium": "Canvas 2D",
+      "cover": "assets/cover.png"
     }
   ]
 }

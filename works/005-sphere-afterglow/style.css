@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; }
+body { display: grid; place-items: center; overflow: hidden; background: #070312; }
+main { width: min(450px, 100vw, calc(100svh * .75)); aspect-ratio: 3 / 4; overflow: hidden; background: #2b059c; cursor: grab; touch-action: none; }
+main:active { cursor: grabbing; }
+canvas { display: block; width: 100%; height: 100%; }
